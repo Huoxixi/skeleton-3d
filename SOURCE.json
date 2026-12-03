@@ -1,0 +1,30 @@
+{
+  "repository": "Huoxixi/skeleton-privacy",
+  "commit": "32f7e07b5974b2b8e1cdc850dc6d75affc59937b",
+  "paths": [
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md",
+    "configs/skeleton-temporal-3d-research.json",
+    "src/privacy_skeleton/avatar.py",
+    "src/privacy_skeleton/avatar_contact.py",
+    "src/privacy_skeleton/avatar_current_leg_consensus.py",
+    "src/privacy_skeleton/avatar_factorized_observation.py",
+    "src/privacy_skeleton/avatar_leg_decoding.py",
+    "src/privacy_skeleton/avatar_motion_continuity.py",
+    "src/privacy_skeleton/avatar_motion_evidence.py",
+    "src/privacy_skeleton/avatar_ray_legs.py",
+    "src/privacy_skeleton/avatar_scene.py",
+    "src/privacy_skeleton/avatar_sequence.py",
+    "src/privacy_skeleton/avatar_sequence_stability.py",
+    "src/privacy_skeleton/avatar_spatial.py",
+    "src/privacy_skeleton/coco_lift_input.py",
+    "src/privacy_skeleton/finger_refinement.py",
+    "src/privacy_skeleton/fixed_pose_windows.py",
+    "src/privacy_skeleton/live_avatar.py",
+    "src/privacy_skeleton/live_hand_roi.py",
+    "src/privacy_skeleton/offline_avatar_sequence.py",
+    "src/privacy_skeleton/pose_normalization.py",
+    "src/privacy_skeleton/skeleton_temporal_3d.py",
+    "src/privacy_skeleton/skeleton_temporal_3d_phase.py"
+  ]
+}

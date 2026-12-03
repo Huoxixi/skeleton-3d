@@ -1,0 +1,34 @@
+{
+  "version": "skeleton-temporal-3d-v1",
+  "projection": "root-relative scaled orthographic; original x/y immutable",
+  "bone_length_method": "pooled bilateral95th percentile projected lengths, fixed within video; soft bone residuals exposed",
+  "iterations": 450,
+  "learning_rate": 0.025,
+  "seeds": [
+    7,
+    19,
+    43,
+    71
+  ],
+  "weights": {
+    "bones": 8.0,
+    "leg_plane": 0.15,
+    "torso_axes": 0.2,
+    "midline": 0.05,
+    "knee_direction": 0.05,
+    "velocity": 0.005,
+    "acceleration": 0.15,
+    "depth": 0.001
+  },
+  "max_gap_seconds": 0.2,
+  "bilateral_angle_equality_weight": 0.0,
+  "settings": [
+    "main",
+    "no_temporal",
+    "no_body_structure",
+    "half_body_prior",
+    "double_body_prior"
+  ],
+  "estimate_only_no_training": true,
+  "no_RGB_or_new_inference": true
+}
