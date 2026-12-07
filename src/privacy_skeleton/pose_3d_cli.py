@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-from .pose_contract import JOINTS, validate_frame
+from .pose_observation import JOINTS, validate_frame
 from .skeleton_temporal_3d import fit, prepare
 
 
