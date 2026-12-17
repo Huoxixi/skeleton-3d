@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Estimate relative 3D depth from a tracked pose-observation/v1 sequence."""
 import argparse
 import json

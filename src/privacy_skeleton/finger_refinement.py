@@ -1,5 +1,5 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Single-person, native-pixel refinements of a current 21-point hand."""
-import cv2
 import numpy as np
 
 from .live_hand_roi import MODEL_SIZE
@@ -93,6 +93,8 @@ def steady(hand, previous):
 
 
 def softened(image):
+    import cv2
+
     return cv2.GaussianBlur(image, (5, 5), 1.2)
 
 
@@ -149,6 +151,8 @@ def extended_tip_candidates(frame, side, width, height):
 
 def partial_palm_crop(points, valid, size):
     """Build the crop from the current supported palm when its standard ROI is missing."""
+    import cv2
+
     bases = [index for index in (5, 9, 13, 17) if valid[index]]
     if not valid[0] or len(bases) < 2 or sum(valid) < 6:
         return None

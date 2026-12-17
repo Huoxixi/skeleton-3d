@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Robust offline trajectory estimates for a continuous tracked subject."""
 
 import numpy as np

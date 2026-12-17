@@ -1,5 +1,7 @@
+# Copyright 2019 The MediaPipe Authors.
 # Copyright 2020 The MediaPipe Authors.
 # Copyright 2026 The skeleton-privacy Authors.
+# SPDX-License-Identifier: Apache-2.0
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -18,7 +20,7 @@ Geometry adapted from MediaPipe commit
 4a9d08e7469d839e398feb61a9f652b1998e79b6, principally
 modules/hand_landmark/calculators/hand_landmarks_to_rect_calculator.cc,
 calculators/util/rect_transformation_calculator.cc, and the image/world
-projection calculators. See docs/现有手部模型直接ROI可行性与几何合同-20261120.md.
+projection calculators. See THIRD_PARTY_NOTICES.md for the source list.
 
 Local changes: explicit current-point eligibility, invalid geometry -> None,
 pixel-square affine matrices, and NumPy output projection. No tracking/history,

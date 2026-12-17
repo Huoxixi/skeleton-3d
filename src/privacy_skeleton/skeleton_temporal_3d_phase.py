@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Phase/stance extension to frozen v1. Still estimates, never observed z."""
 from copy import deepcopy
 import numpy as np

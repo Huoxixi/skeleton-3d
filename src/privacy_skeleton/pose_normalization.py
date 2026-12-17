@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Exact pose normalization with one owned default float64 work array."""
 import numpy as np
 

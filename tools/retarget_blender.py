@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Apply a skeleton-motion/v1 track to a rigged character in Blender."""
 
 import argparse

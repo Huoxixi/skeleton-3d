@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Offline latent-depth fitting. Original 2D observations are immutable.
 
 This is per-video geometric estimation, not neural training or measured 3D.

@@ -1,16 +1,28 @@
 [build-system]
-requires = ["setuptools>=68,<84", "wheel"]
+requires = ["setuptools>=77.0.3,<84", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "skeleton-3d"
-version = "0.1.0"
+version = "0.2.0"
+description = "Extract local video motion tracks for Blender and estimate relative 3D poses."
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE", "licenses/Apache-2.0.txt", "THIRD_PARTY_NOTICES.md"]
 requires-python = ">=3.12,<3.13"
 dependencies = ["numpy>=1.26,<3"]
 
 [project.optional-dependencies]
 mocap = ["av==16.1.0", "mediapipe==0.10.32"]
 
+[project.scripts]
+skeleton-mocap = "privacy_skeleton.motion_cli:main"
+
+[project.urls]
+Repository = "https://github.com/Huoxixi/skeleton-3d"
+Issues = "https://github.com/Huoxixi/skeleton-3d/issues"
+
 [tool.setuptools.packages.find]
 where = ["src"]
+include = ["privacy_skeleton"]
 namespaces = true

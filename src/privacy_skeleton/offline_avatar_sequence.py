@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Whole-sequence retargeting for recorded full-body motion."""
 from copy import deepcopy
 
@@ -5,7 +6,6 @@ import numpy as np
 
 from .avatar_sequence_stability import stabilize_sequence, wrist_crossing_weights
 from .avatar_spatial import matrix_quat, quat_matrix
-from .live_avatar import LiveAvatarDecoder
 
 
 def compatible_span(poses, frame, previous, fps):
@@ -101,9 +101,8 @@ def decode_recorded_frame(decoder, subject, prediction, detail, frame, seconds, 
 
 
 def stabilize_recorded_motion(subjects, predictions, reference, fps, mode='sequence', *,
-                            check_cancel=None, decoder=None):
+                            check_cancel=None, decoder):
     check = check_cancel or (lambda: None)
-    decoder = decoder or LiveAvatarDecoder()
     calibrated = []
     solved_subjects = list(subjects)
     audit = []
@@ -139,8 +138,8 @@ def stabilize_recorded_motion(subjects, predictions, reference, fps, mode='seque
     return calibrated, solved_subjects, audit
 
 
-def decode_sequence(observations, predictions, reference, fps, mode):
+def decode_sequence(observations, predictions, reference, fps, mode, *, decoder):
     subjects = [row['official_rows'][0] if row['official_rows'] else None for row in observations]
-    poses, _, audit = stabilize_recorded_motion(subjects, predictions, reference, fps, mode)
+    poses, _, audit = stabilize_recorded_motion(subjects, predictions, reference, fps, mode, decoder=decoder)
     return poses, audit
 

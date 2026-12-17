@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Low-cost research decoding of current rotations, never missing-pose fill.
 
 All temporal state is discarded on missing input or a discontinuous clock.

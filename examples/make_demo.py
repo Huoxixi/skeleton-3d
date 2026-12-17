@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Create a synthetic eight-frame pose-observation/v1 input for the CLI."""
 
 import argparse

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Current image conditioning for optional avatar presentation recovery.
 
 Never changes joint coordinates or observation qualification. No history,

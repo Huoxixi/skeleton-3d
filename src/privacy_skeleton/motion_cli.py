@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Extract a reusable single-person motion track from a local video."""
 
 import argparse
@@ -56,13 +57,16 @@ def landmark_points(result, threshold):
     return points
 
 
-def extract(video, model, threshold):
+def extract(video, model, threshold, expected_sha256=None):
     import av
     import mediapipe as mp
     import numpy as np
     from mediapipe.tasks.python import BaseOptions, vision
 
     model_bytes = model.read_bytes()
+    digest = hashlib.sha256(model_bytes).hexdigest()
+    if expected_sha256 is not None and digest != expected_sha256.lower():
+        raise ValueError("Pose model SHA-256 mismatch")
     opts = vision.PoseLandmarkerOptions(
         base_options=BaseOptions(model_asset_buffer=model_bytes, delegate=BaseOptions.Delegate.CPU),
         running_mode=vision.RunningMode.VIDEO,
@@ -115,7 +119,7 @@ def extract(video, model, threshold):
     return {
         "schema": MOTION_SCHEMA,
         "coordinates": COORDINATES,
-        "model": {"runtime": f"mediapipe {mp.__version__}", "sha256": hashlib.sha256(model_bytes).hexdigest()},
+        "model": {"runtime": f"mediapipe {mp.__version__}", "sha256": digest},
         "min_visibility": threshold,
         "source_size": [width, height],
         "torso_frames": torso_frames,
@@ -138,6 +142,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("video", type=Path, help="input local video")
     parser.add_argument("--model", required=True, type=Path, help="MediaPipe Pose Landmarker .task file")
+    parser.add_argument("--model-sha256", help="verify the model before inference")
     parser.add_argument("--out", required=True, type=Path, help="new reusable motion JSON")
     parser.add_argument("--min-visibility", default=0.6, type=float, help="joint visibility threshold (0–1)")
     args = parser.parse_args()
@@ -147,7 +152,7 @@ def main():
         parser.error(f"Output already exists: {args.out}")
 
     try:
-        motion = extract(args.video, args.model, args.min_visibility)
+        motion = extract(args.video, args.model, args.min_visibility, args.model_sha256)
         write_motion(args.out, motion)
     except ModuleNotFoundError as error:
         if error.name in {"av", "mediapipe"}:

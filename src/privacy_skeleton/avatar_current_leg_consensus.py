@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Current-view leg medoids and bounded depth/twist branch disambiguation.
 
 Every coordinate comes from the current image. History can choose a current

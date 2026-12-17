@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Real-frame windows for fixed-length research models; no padding or mixing."""
 import numpy as np
 

@@ -1,11 +1,10 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Current-image, fixed-bone live research decoder; no future calibration.
 
 Reuses the project's existing spatial conventions and current-image HMR.
 Observation eligibility remains separate from complete-avatar presentation.
 """
 import copy
-import hashlib
-import json
 import math
 
 import numpy as np
@@ -13,7 +12,6 @@ import numpy as np
 from .avatar_contact import between_vectors
 from .avatar_spatial import SpatialRig, matrix_quat, quat_matrix
 from .avatar_motion_continuity import current_head_frame, consistent_head_target, rotation_mix
-from .paths import ROOT
 
 
 def unit(vector):
@@ -30,48 +28,16 @@ def basis(across, up):
     return np.column_stack([x, y, z])
 
 
-def load_live_rig(selection=None):
-    if selection is None:
-        profile_name = 'configs/live-avatar-research.json'
-        selection_name = 'configs/avatar-research-current.json'
-        current = json.loads((ROOT / 'configs/avatar-research-current.json').read_text(encoding='utf-8'))
-        profile = json.loads((ROOT / 'configs/live-avatar-research.json').read_text(encoding='utf-8'))
-        if profile['asset_sha256'] != current['asset_sha256']:
-            raise ValueError('live asset binding profile requires refresh')
-        asset_file, asset_hash = current['asset_path'], current['asset_sha256']
-        basis = 'vrm0'
-    else:
-        profile_name = selection_name = 'configs/live-avatar-app.json'
-        profile = selection
-        asset_file, asset_hash = selection['path'], selection['sha256']
-        basis = selection['bind_basis']
-    bind_bytes = (ROOT / profile['bind_rig']).read_bytes()
-    sha = lambda data: hashlib.sha256(data).hexdigest()
-    if sha(bind_bytes) != profile['bind_rig_sha256'] or sha((ROOT / asset_file).read_bytes()) != asset_hash:
-        raise ValueError('live avatar asset/bind profile checksum mismatch')
-    canonical = json.loads(bind_bytes)
-    if basis == 'vrm0':
-        d = np.diag([-1., 1., -1.])
-        for bone in canonical['bones'].values():
-            bone['offset'] = (d @ bone['offset']).tolist()
-            bone['bind_world'] = (d @ bone['bind_world']).tolist()
-            bone['bind_quat'] = matrix_quat(d @ quat_matrix(bone['bind_quat']) @ d).tolist()
-    elif basis != 'vrm1':
-        raise ValueError('unknown avatar bind basis')
-    return SpatialRig(canonical), {
-        'asset_path': asset_file, 'asset_sha256': asset_hash, 'bind_rig': profile['bind_rig'],
-        'bind_rig_sha256': profile['bind_rig_sha256'], 'profile_path': profile_name,
-        'profile_sha256': sha((ROOT / profile_name).read_bytes()), 'selection_path': selection_name,
-        'selection_sha256': sha((ROOT / selection_name).read_bytes())}
-
-
 class LiveAvatarDecoder:
-    def __init__(self, selection=None):
-        self.rig, self.binding_profile = load_live_rig(selection)
+    """Research decoder. Supply your own SpatialRig in the VRM 1 coordinate basis."""
+
+    def __init__(self, rig):
+        if not isinstance(rig, SpatialRig):
+            raise TypeError("Expected a SpatialRig with caller-provided bindings")
+        self.rig = rig
         self.depth = None
         self.identity = None
         self.partial_framing = None
-        self.bind_path = self.binding_profile['bind_rig']
 
     def decode(self, person, prediction, capture, frame_id, seconds, fps, *, framing='full'):
         if framing == 'partial':

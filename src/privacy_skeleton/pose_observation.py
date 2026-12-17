@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Image observations exchanged by pose producers and downstream consumers."""
 from math import isfinite
 

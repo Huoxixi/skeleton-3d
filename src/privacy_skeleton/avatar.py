@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Read-only 2D observation bridge for the isolated avatar research viewer.
 
 This is presentation, not 3D measurement or pose completion. No inference,

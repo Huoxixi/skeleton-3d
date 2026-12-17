@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Current image rays and fixed asset bones; causal depth-branch selection.
 
 Depth remains inferred. History selects between current feasible solutions; it

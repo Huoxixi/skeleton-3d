@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Current-image leg association and a causal, axis-preserving twist convention.
 
 This is research decoding, not a visibility estimator or recovered axial motion.

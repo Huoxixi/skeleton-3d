@@ -1,0 +1,50 @@
+# SPDX-License-Identifier: GPL-3.0-only
+"""Review the Git index before publication. This is a guardrail, not a rights review."""
+
+from pathlib import Path
+import re
+import subprocess
+
+
+ROOT = Path(__file__).resolve().parents[1]
+FILES = {
+    ".gitattributes", ".gitignore", "LICENSE", "SOURCE.json", "pyproject.toml",
+    "licenses/Apache-2.0.txt", "configs/skeleton-temporal-3d-research.json",
+    ".github/workflows/ci.yml", ".github/pull_request_template.md",
+}
+NAMES = re.compile(
+    r"(?:[A-Z][A-Z_]*(?:\.en)?\.md|(?:docs|\.github/ISSUE_TEMPLATE)/[^/]+\.md|"
+    r"(?:src/privacy_skeleton|tools|examples|tests)/[a-z0-9_]+\.py)"
+)
+SENSITIVE = re.compile(
+    r"-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_[A-Za-z0-9_]{30,}|"
+    r"gh[pousr]_[A-Za-z0-9]{30,}|AKIA[A-Z0-9]{16}|sk-[A-Za-z0-9_-]{32,}|"
+    r"https?://[^/\s]+:[^/\s]+@|[A-Za-z]:[\\/]Users[\\/]|/(?:home|Users)/[^/\s]+/|"
+    r"(?i:(?:password|api[_-]?key|access[_-]?token)\s*[:=]\s*['\"][^'\"]{8,})"
+)
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=ROOT)
+
+
+def review():
+    entries = git("ls-files", "--stage", "-z").decode("utf-8").split("\0")
+    checked = set()
+    for entry in filter(None, entries):
+        info, path = entry.split("\t", 1)
+        mode, oid, stage = info.split()
+        if stage != "0" or mode not in {"100644", "100755"} or (path not in FILES and not NAMES.fullmatch(path)):
+            raise SystemExit(f"Unreviewed file or mode: {path}")
+        data = git("cat-file", "blob", oid)
+        if len(data) > 256 * 1024 or b"\0" in data or SENSITIVE.search(data.decode("utf-8")):
+            raise SystemExit(f"Review binary, size or sensitive content: {path}")
+        checked.add(path)
+    required = FILES | {"README.md", "THIRD_PARTY_NOTICES.md", "SECURITY.md", "CONTRIBUTING.md"}
+    if required - checked:
+        raise SystemExit(f"Missing required files: {sorted(required - checked)}")
+    print(f"Checked {len(checked)} tracked text files")
+
+
+if __name__ == "__main__":
+    review()

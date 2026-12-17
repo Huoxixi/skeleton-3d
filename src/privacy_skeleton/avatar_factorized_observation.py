@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Research contract separating image direction, depth hypotheses and axial twist.
 
 Existing eligibility is never promoted. Cross-family 2D agreement is a

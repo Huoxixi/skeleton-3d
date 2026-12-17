@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Numeric COCO17 cache reader and explicitly derived H36M input adapter.
 
 REF-KNEE-INPUT-001: OpenMMLab MMPose v1.3.2 COCO conversion convention,

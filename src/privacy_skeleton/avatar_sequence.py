@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Animation reconstruction from whole-sequence targets; not pose observation.
 
 No frame filling, historical hold, or learned model. Exact bind lengths are

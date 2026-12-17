@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Spatial articulated rig for assisted animation, never native 3D observation.
 
 Pelvis orientation, spinal flexion/twist, shoulder three-axis rotations and

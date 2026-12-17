@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Straight-alpha graphics compositing, independent of source-person coverage."""
 import numpy as np
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Research animation contacts; never modifies native observations.
 
 The floor is an assisted display plane, not a calibrated metric floor. Palm
