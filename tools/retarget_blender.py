@@ -11,6 +11,9 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rig_detail
+
 
 CORE = {
     "hips": "Hips", "spine": "Spine",
@@ -73,8 +76,8 @@ def body_axes(points):
 def load_motion(path):
     raw = path.read_bytes()
     data = json.loads(raw)
-    if not isinstance(data, dict) or data.get("schema") != "skeleton-motion/v1":
-        raise ValueError("Expected skeleton-motion/v1 JSON from the video extractor")
+    if not isinstance(data, dict) or data.get("schema") not in ("skeleton-motion/v1","skeleton-motion/v2"):
+        raise ValueError("Expected a skeleton-motion track from the video extractor")
     if data.get("coordinates") != "mediapipe-world-x-right-y-down-z-away":
         raise ValueError("Unsupported motion coordinate convention")
     if not isinstance(data.get("frames"), list) or len(data["frames"]) < 2:
@@ -100,7 +103,10 @@ def load_motion(path):
             x, y, z = point
             points[name] = Vector((x, z, -y))
         output.append((seconds, points))
-    return output, hashlib.sha256(raw).hexdigest()
+    detail = data if data["schema"] == "skeleton-motion/v2" else None
+    if detail:
+        rig_detail.validate(detail,len(output))
+    return output, hashlib.sha256(raw).hexdigest(), detail
 
 
 def import_character(path):
@@ -136,9 +142,11 @@ def load_rig(path, name):
     return rig
 
 
-def map_bones(rig, path):
+def map_bones(rig, path, detailed=False):
     bones = rig.pose.bones
     known = CORE | OPTIONAL
+    if detailed:
+        known.update(rig_detail.NAMES,head="Head")
     if path is not None:
         names = json.loads(path.read_bytes())
         if not isinstance(names, dict) or names.keys() - known.keys():
@@ -176,6 +184,9 @@ def map_bones(rig, path):
     for parent, child in chains:
         if child in mapped and mapped[parent] not in mapped[child].parent_recursive:
             raise ValueError(f"The mapped {child} must descend from {parent}")
+    for key,(side,_) in rig_detail.FINGERS.items():
+        if key in mapped and mapped.get(side+"_hand") not in mapped[key].parent_recursive:
+            raise ValueError(f"Map {key} below the corresponding hand")
     influencing = set(mapped.values()) | {p for b in mapped.values() for p in b.parent_recursive}
     for bone in influencing:
         if any(not c.mute and c.influence > 0 for c in bone.constraints):
@@ -254,7 +265,7 @@ def torso_rotations(points, mapped, rest_body, transfer):
     return desired
 
 
-def bake_motion(rig, mapped, frames, digest, fps):
+def bake_motion(rig, mapped, frames, digest, fps, detail=None, face_map=None, no_ground=False):
     context = bpy.context
     scene = context.scene
     target_axes = rest_axes(mapped)
@@ -292,10 +303,19 @@ def bake_motion(rig, mapped, frames, digest, fps):
     scene.render.fps_base = 1
     scene.frame_start = 1
     scene.frame_end = math.ceil(1 + (frames[-1][0] - frames[0][0]) * fps - 1e-8)
-    for seconds, points in frames:
+    ticks = []
+    palms = rig_detail.palms(mapped) if detail else {}
+    for i,(seconds, points) in enumerate(frames):
         frame = 1 + (seconds - frames[0][0]) * fps
+        ticks.append(frame)
         target = torso_rotations(points, mapped, rest_body, transfer)
         deltas = directions(points)
+        shown = {}
+        if detail:
+            if i and (detail["foot_evidence"]["cuts"][i] or
+                      detail["foot_evidence"]["owners"][i]!=detail["foot_evidence"]["owners"][i-1]):
+                previous.clear()
+            rig_detail.calibrated_directions(detail,i,deltas)
         pose = {}
         for bone in ordered:
             name = bone.name
@@ -314,6 +334,9 @@ def bake_motion(rig, mapped, frames, digest, fps):
                 current = baseline @ bone_rest.inverted() @ references[key]
                 rotation = current.rotation_difference(transfer @ deltas[key]) @ baseline
 
+            if detail:
+                rotation = rig_detail.orientation(key,base.to_quaternion(),rest[name].to_quaternion(),
+                                                   rotation,detail,i,transfer,mapped,palms,shown)
             last = previous.get(key)
             if rotation is not None:
                 local = (base.to_quaternion().inverted() @ rotation).normalized()
@@ -327,6 +350,12 @@ def bake_motion(rig, mapped, frames, digest, fps):
             bone.keyframe_insert(data_path="rotation_quaternion", frame=frame, group=name)
             pose[name] = bone.bone.convert_local_to_pose(local.to_matrix().to_4x4(), rest[name], **matrices)
 
+    if detail:
+        rig_detail.apply_face(rig,detail,ticks,face_map)
+        if not no_ground:
+            rig_detail.ground(rig,mapped,detail,ticks)
+        rig["finger_bones"] = sum(key in mapped for key in rig_detail.FINGERS)
+        print("Finger bones:", rig["finger_bones"], "palm bindings:", sorted(palms))
     for layer in action.layers:
         for strip in layer.strips:
             bag = strip.channelbag(animation.action_slot)
@@ -375,6 +404,8 @@ def main():
     parser.add_argument("--list-bones", action="store_true", help="show armature and bone names")
     parser.add_argument("--motion", type=Path, help="motion JSON from the video extractor")
     parser.add_argument("--map", type=Path, help="optional JSON mapping semantic joints to target bone names")
+    parser.add_argument("--face-map", type=Path, help="expression channel to shape key names (v2)")
+    parser.add_argument("--no-ground", action="store_true", help="skip weighted foot mesh correction")
     parser.add_argument("--armature", help="exact target armature object name, when there are several")
     parser.add_argument("--fps", type=int, default=30, help="output timeline FPS. Animation keeps source speed")
     parser.add_argument("--out", type=Path, help="new editable Blender project")
@@ -390,13 +421,13 @@ def main():
         parser.error(f"Output already exists: {args.out}")
 
     output = args.out.resolve()
-    frames, digest = load_motion(args.motion)
+    frames, digest, detail = load_motion(args.motion)
     rig = load_rig(args.character.resolve(), args.armature)
-    mapped = map_bones(rig, args.map)
-    counts = bake_motion(rig, mapped, frames, digest, args.fps)
+    mapped = map_bones(rig, args.map, bool(detail))
+    counts = bake_motion(rig, mapped, frames, digest, args.fps,detail,args.face_map,args.no_ground)
     save_project(output)
     print(f"Saved {output} with {len(frames)} source samples on {len(mapped)} bones")
-    print("Observed directions per bone: " + json.dumps(counts, sort_keys=True))
+    print("Rotation updates per bone (including estimated directions): " + json.dumps(counts, sort_keys=True))
 
 
 if __name__ == "__main__":

@@ -1,0 +1,26 @@
+{
+  "vertex_columns": ["anon", "saki", "mutsumi"],
+  "vertex_counts": {"anon": 4632, "saki": 3919, "mutsumi": 3847},
+  "fields": ["name", "mediapipe_index", "anon", "saki", "mutsumi"],
+  "points": [
+    ["Eye.Outer.R", 33, 3009, 3615, 3810],
+    ["Lid.Upper.R", 159, 3006, 3683, 3697],
+    ["Eye.Inner.R", 133, 3025, 3738, 3820],
+    ["Lid.Lower.R", 145, 3229, 3838, 3494],
+    ["Eye.Outer.L", 263, 1201, 3588, 3652],
+    ["Lid.Upper.L", 386, 1198, 3520, 3539],
+    ["Eye.Inner.L", 362, 1217, 3465, 3662],
+    ["Lid.Lower.L", 374, 1421, 3800, 3384],
+    ["Brow.Outer.R", 70, 3206, 3887, 3490],
+    ["Brow.Middle.R", 105, 3141, 3391, 3425],
+    ["Brow.Inner.R", 107, 3167, 3890, 3451],
+    ["Brow.Outer.L", 300, 1398, 3860, 3380],
+    ["Brow.Middle.L", 334, 1333, 3364, 3315],
+    ["Brow.Inner.L", 336, 1359, 3863, 3341],
+    ["Nose.Tip", 1, 2618, 2168, 2117],
+    ["Lip.Corner.R", 61, 3559, 3108, 3057],
+    ["Lip.Upper", 13, 1624, 2333, 2282],
+    ["Lip.Corner.L", 291, 1769, 2604, 2553],
+    ["Lip.Lower", 14, 3453, 2359, 2308]
+  ]
+}

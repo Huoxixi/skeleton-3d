@@ -14,35 +14,40 @@ on your PATH, run `python3.12 tools/demo.py`. On Windows use
 Open `output/demo/raise.blend` and press Space. The demo builds its own skinned
 rig and a synthetic 61-sample arm raise. It needs no network or model.
 
-## Use a video
+## Capture fingers, expressions and foot contact
 
-Use one continuous clip with the shoulders, hips and feet in view. Use Blender
-4.5+ and Python 3.12 with an available [MediaPipe wheel](https://pypi.org/project/mediapipe/0.10.32/#files).
-The full workflow has been exercised locally on Windows x64 with Blender 5.2.4.
-Review [Google's model information](https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker#models)
-before fetching the separate model. Setup needs network access.
+Use one continuous constant-rate video of one person. Keep the shoulders,
+hips, hands, face and feet visible. Install Python 3.12 and Blender 4.5+.
+The source ZIP includes the Blender tools. The wheel contains the Python
+package and CLI only. Review [model terms](THIRD_PARTY_NOTICES.md) first.
 
 ```bash
 python3.12 -m venv .venv
-.venv/bin/python -m pip install ".[mocap]"
-.venv/bin/python tools/fetch_model.py
-.venv/bin/skeleton-mocap clip.mp4 --model pose_landmarker_full.task --out motion.json
-blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/retarget_blender.py -- --character output/demo/demo.blend --motion motion.json --out animated.blend
+.venv/bin/python -m pip install ".[capture]"
+.venv/bin/python tools/fetch_model.py --full models
+.venv/bin/skeleton-capture clip.mp4 --models models --out take
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python examples/make_demo_rig.py -- --detail --out hero.blend
+blender --background --factory-startup --disable-autoexec --python-exit-code 1 --python tools/retarget_blender.py -- --character hero.blend --motion take/motion.json --out animated.blend
 ```
 
 On Windows use `py -3.12`, `.venv\Scripts\python.exe` and
-`.venv\Scripts\skeleton-mocap.exe`. Run the demo first to create the character
-used above, or supply your own trusted skinned .blend, .fbx, .glb or .gltf.
-The target should stand upright on Z with positive uniform scale and FK bones.
-Mixamo-style names are recognized. See the [bone map example](README.md#给自定义骨架填写映射)
-for custom rigs. A fresh output name is required for every run.
+`.venv\Scripts\skeleton-capture.exe`. Open `animated.blend` and press Space.
+For a second rig, reuse the JSON and choose a new output file. Supply a
+trusted skinned .blend, .fbx, .glb or .gltf with upright Z, uniform positive
+scale and FK bones. Mixamo names or a [bone map](README.md#给自定义骨架填写映射)
+are supported. Map shape keys with `--face-map`. Foot adjustment uses the
+lowest evaluated foot vertices at Z=0. Use `--no-ground` if a rig is parented
+or its modifiers change topology.
 
-The JSON stores 23 estimated landmarks per frame, timestamps relative to the
-first frame and nulls for missing observations. Single-camera depth can be
-wrong. During gaps Blender keeps the preceding local rotation, or the initial
-rest rotation if the bone has no previous sample. Expect in-place body motion
-with optional hand and foot directions. Root travel, accurate foot contact,
-finger articulation, facial capture and rendered video are outside this release.
+The default uses three separately downloaded Google tasks. For research with
+additional licensed RTMW and InstantHMR assets, see [native mode](docs/full-capture.md).
+It uses the same v2 motion format. Monocular depth can be wrong. The six
+facial channels distinguish tracked frames from generated blinks. A keyed
+finger may be estimated during gaps. Horizontal foot anchoring, cloth and
+hair tools require specific local rigs. Models, characters, personal motion
+tracks and videos are excluded. Keep generated data private.
+
+The v1 body-only command `skeleton-mocap clip.mp4 --model models/pose_landmarker_full.task --out motion.json` remains available.
 
 [Validation](docs/validation.md) · [Contributing](CONTRIBUTING.md) ·
 [Report security issues privately](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

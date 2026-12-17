@@ -7,9 +7,10 @@
 在仓库根目录创建并激活 Python 3.12 虚拟环境后运行以下命令。测试会比对已安装模块与源码，改过源码请先重装。
 
 ```sh
-python -m pip install .
+python -m pip install ".[capture]"
 python -X utf8 -m unittest discover -s tests -v
-python -m pip install ".[mocap]"
+python -m pip check
+skeleton-capture --help
 skeleton-mocap --help
 ```
 

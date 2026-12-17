@@ -23,11 +23,13 @@ Thumbs.db
 *.sqlite*
 *.json
 !configs/skeleton-temporal-3d-research.json
+!configs/native-dance-face-landmarks.json
 !SOURCE.json
 *.jsonl
 *.csv
 *.np[yz]
 *.npz
+*.pc2
 data/
 models/
 downloads/

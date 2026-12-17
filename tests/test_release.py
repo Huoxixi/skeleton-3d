@@ -21,15 +21,16 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class PackageTests(unittest.TestCase):
     def test_import_every_published_module(self):
-        for source in (ROOT / "src/privacy_skeleton").glob("*.py"):
+        for source in (ROOT / "src/privacy_skeleton").rglob("*.py"):
             with self.subTest(source=source.name):
-                module = importlib.import_module("privacy_skeleton." + source.stem)
+                module = importlib.import_module(".".join(source.relative_to(ROOT/"src").with_suffix("").parts).removesuffix(".__init__"))
                 self.assertEqual(Path(module.__file__).read_bytes(), source.read_bytes())
 
     def test_wheel_licenses(self):
         package = distribution("skeleton-3d")
         self.assertEqual(package.metadata["License-Expression"], "GPL-3.0-only")
-        for name in ("LICENSE", "licenses/Apache-2.0.txt", "THIRD_PARTY_NOTICES.md"):
+        for name in ("LICENSE", "licenses/Apache-2.0.txt", "THIRD_PARTY_NOTICES.md",
+                     "licenses/rtmlib-LICENSE", "licenses/rtmlib-NOTICE.md", "licenses/InstantHMR-LICENSE"):
             matches = [p for p in package.files if str(p).endswith(".dist-info/licenses/" + name)]
             self.assertEqual(len(matches), 1)
             self.assertEqual(matches[0].read_binary(), (ROOT / name).read_bytes())

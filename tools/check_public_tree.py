@@ -9,12 +9,14 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 FILES = {
     ".gitattributes", ".gitignore", "LICENSE", "SOURCE.json", "pyproject.toml",
+    "licenses/rtmlib-LICENSE", "licenses/rtmlib-NOTICE.md", "licenses/InstantHMR-LICENSE",
+    "configs/native-dance-face-landmarks.json",
     "licenses/Apache-2.0.txt", "configs/skeleton-temporal-3d-research.json",
     ".github/workflows/ci.yml", ".github/pull_request_template.md",
 }
 NAMES = re.compile(
     r"(?:[A-Z][A-Z_]*(?:\.en)?\.md|(?:docs|\.github/ISSUE_TEMPLATE)/[^/]+\.md|"
-    r"(?:src/privacy_skeleton|tools|examples|tests)/[a-z0-9_]+\.py)"
+    r"(?:src/privacy_skeleton(?:/_rtmlib(?:/tools(?:/(?:object_detection|pose_estimation))?)?)?|tools(?:/native)?|examples|tests)/[a-z0-9_]+\.py)"
 )
 SENSITIVE = re.compile(
     r"-----BEGIN [A-Z ]*PRIVATE KEY-----|github_pat_[A-Za-z0-9_]{30,}|"

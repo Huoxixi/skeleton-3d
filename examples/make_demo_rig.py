@@ -9,7 +9,7 @@ import bpy
 from mathutils import Vector
 
 
-def layout(scale):
+def layout(scale, detail=False):
     hips = (0, 0, 1)
     waist = (0, 0, 1.18)
     yield "hips", None, hips, waist, .14
@@ -27,18 +27,59 @@ def layout(scale):
         yield side + "_upper_arm", "spine", shoulder, elbow, .052
         yield side + "_forearm", side + "_upper_arm", elbow, wrist, .045
         yield side + "_hand", side + "_forearm", wrist, hand, .04
+        if detail:
+            for d, digit in enumerate(("thumb","index","middle","ring","little")):
+                parent = side+"_hand"
+                origin = Vector(wrist)+Vector((sign*(.055 if d==0 else .128)*scale,(d-2.5)*.021,0))
+                for j in range(3):
+                    key = f"{side}_{digit}_{j+1}"
+                    length = (.029,.033,.036,.032,.026)[d] * (1-.12*j)*scale
+                    end = origin + Vector((sign*length, -.012 if d == 0 else 0, 0))
+                    yield key, parent, tuple(origin), tuple(end), .009
+                    origin,parent = end,key
         yield side + "_thigh", "hips", hip, knee, .075
         yield side + "_shin", side + "_thigh", knee, ankle, .055
         yield side + "_foot", side + "_shin", ankle, toe, .06
 
 
-def build(scale):
+def face_parts(rig):
+    dark = bpy.data.materials.new("Expression")
+    dark.diffuse_color = (.04,.11,.18,1)
+    for part,z in (("eyes",1.76),("brows",1.798),("mouth",1.695)):
+        for sign in ((0,) if part=="mouth" else (-1,1)):
+            bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=2, radius=1, location=(.043*sign,-.104,z))
+            mesh = bpy.context.object
+            mesh.name = f"{part}.{sign}"
+            mesh.scale = {"eyes":(.014,.009,.016),"brows":(.021,.008,.004),"mouth":(.034,.009,.006)}[part]
+            bpy.ops.object.transform_apply(location=False,rotation=True,scale=True)
+            mesh.data.materials.append(dark)
+            group = mesh.vertex_groups.new(name="head")
+            group.add(list(range(len(mesh.data.vertices))),1.0,"REPLACE")
+            mesh.modifiers.new(name="Skin",type="ARMATURE").object=rig
+            mesh.parent=rig
+            mesh.shape_key_add(name="Basis")
+            for channel in {"eyes":["blink"],"brows":["brow_up","brow_down"],
+                            "mouth":["open","smile","round"]}[part]:
+                key=mesh.shape_key_add(name=channel,from_mix=False)
+                for v in key.data:
+                    if channel=="blink": v.co.z *= .12
+                    if channel=="brow_up": v.co.z += .019
+                    if channel=="brow_down": v.co.z -= .015
+                    if channel=="open": v.co.z = v.co.z*3-.008
+                    if channel=="smile": v.co.z += (v.co.x/.034)**2*.016
+                    if channel=="round":
+                        v.co.x *= .5
+                        v.co.z *= 2
+            mesh.select_set(False)
+
+
+def build(scale,detail=False):
     armature = bpy.data.armatures.new("Demo")
     rig = bpy.data.objects.new("Demo", armature)
     bpy.context.collection.objects.link(rig)
     bpy.context.view_layer.objects.active = rig
     rig.select_set(True)
-    parts = list(layout(scale))
+    parts = list(layout(scale,detail))
     bpy.ops.object.mode_set(mode="EDIT")
     for name, parent, start, end, _ in parts:
         bone = armature.edit_bones.new(name)
@@ -60,6 +101,8 @@ def build(scale):
         mesh.modifiers.new(name="Skin", type="ARMATURE").object = rig
         mesh.parent = rig
         mesh.select_set(False)
+    if detail:
+        face_parts(rig)
     bpy.context.view_layer.objects.active = rig
     rig.select_set(True)
 
@@ -69,6 +112,7 @@ def main():
         raise RuntimeError("Use a fresh background Blender process with --factory-startup")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--detail", action="store_true", help="Include 30 finger bones and six expression channels")
     parser.add_argument("--arm-scale", type=float, default=1.0)
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
     output = args.out.resolve()
@@ -77,7 +121,7 @@ def main():
     if output.exists():
         parser.error(f"Output already exists: {output}")
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    build(args.arm_scale)
+    build(args.arm_scale,args.detail)
     with output.open("xb"):
         pass
     try:
