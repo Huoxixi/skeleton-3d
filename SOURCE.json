@@ -9,7 +9,13 @@
     "src/privacy_skeleton/_rtmlib/": "Apache-2.0",
     "src/privacy_skeleton/hmr_crop.py": "Apache-2.0"
   },
-  "modified": "2026-12-17",
+  "studio": {
+    "version": "0.2.13",
+    "engine_base": "9c95ae87a381184702cbdb3c2d75716e3c790000",
+    "component_notices": "studio/COMPONENTS.md",
+    "neutral_rig": "studio/rig_assets/SOURCE.md"
+  },
+  "modified": "2026-12-26",
   "changes": "CHANGELOG.md",
   "attribution": "THIRD_PARTY_NOTICES.md"
 }

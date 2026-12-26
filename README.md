@@ -1,21 +1,28 @@
 # Skeleton 3D · 单人视频动捕
 
 [![CI](https://github.com/Huoxixi/skeleton-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/Huoxixi/skeleton-3d/actions/workflows/ci.yml)
-[English](README.en.md) · [下载正式版](https://github.com/Huoxixi/skeleton-3d/releases/latest) · [更新记录](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
+[English](README.en.md) · [下载 Studio 源码](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.13.zip) · [命令行发行版](https://github.com/Huoxixi/skeleton-3d/releases/tag/v0.3.0) · [更新记录](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
-用一段单人录像驱动 Blender 人形。**身体、十指、表情和足底共用视频时间轴**。换角色时复用动作文件，旋转、表情和垂直位移可在 Blender 里继续编辑。视频在本机处理，无需上传。
+用一段单人录像，在 [**Skeleton 3D Studio**](studio/RUN.md) 里同步查看原片、三维人形与脚底接触，也可以驱动 Blender 人形。**身体、十指、表情和足底共用视频时间轴**。换角色时复用动作文件，旋转、表情和垂直位移可在 Blender 里继续编辑。视频在本机处理，无需上传。
 
 | 想做什么 | 入口 | 得到什么 |
 | --- | --- | --- |
+| 在 Windows x64 上使用可视化工作台 | [Studio 0.2.13 安装与使用](studio/RUN.md) | 逐帧回看、旋转视角、修订脚部锁定区间、导出动作和视频 |
 | 先看一个离线示例 | `tools/demo.py` | 程序生成的几何人形和 61 帧抬臂动画，无需视频或模型 |
 | 从自己的视频提取动作 | **`skeleton-capture`** | `motion.json`、`performance.npz`，包含逐指、眼睑、口型、眉部和足部支撑 |
 | 使用 RTMW 与 InstantHMR | `skeleton-capture --native` | 沿用相同的动作格式，需另行取得四个指定 ONNX 文件及相应使用权 |
 | 只需身体关键点 | `skeleton-mocap` | 兼容 v0.2 的 23 点动作文件 |
 | 研究原生舞台与渲染 | [原生工具](docs/full-capture.md#原生舞台与出片) | 特定绑定的布料、发束、接触、相机、补帧、原声封装与复核脚本 |
 
-## 第一次运行
+## Windows 桌面版
 
-下载 [**skeleton-3d-v0.3.0.zip**](https://github.com/Huoxixi/skeleton-3d/releases/download/v0.3.0/skeleton-3d-v0.3.0.zip) 并解压，在含 `pyproject.toml` 的目录打开终端。ZIP 包含 Blender 工具、示例和测试。单独的 wheel 只提供 Python 模块与命令行。
+[下载含 Studio 的源码](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.13.zip) 或克隆当前仓库。Studio 0.2.13 使用 v0.3.0 录像引擎，两个版本号独立维护。准备 Python 3.12、Visual Studio C++ x64 构建工具和所需模型后，按[运行指南](studio/RUN.md)编译预览组件并启动。模型由用户另行取得，操作只读写本机文件。
+
+新版分开求解头颈、胸腔和脊柱。Native 模式会从腕部裁片估计每只手的 21 个三维点，分别处理握姿和掌面转动。手指遮挡、交叠和支撑仍需复核。见[实测结果与限制](docs/studio-validation.md)。
+
+## 命令行与 Blender
+
+下载 [**skeleton-3d-v0.3.0.zip**](https://github.com/Huoxixi/skeleton-3d/releases/download/v0.3.0/skeleton-3d-v0.3.0.zip) 并解压，在含 `pyproject.toml` 的目录打开终端。此版本 ZIP 包含 Blender 工具、示例和测试。桌面版请用上方 Studio 源码。单独的 wheel 只提供 Python 模块与命令行。
 
 - 安装 **Python 3.12** 和 **Blender 4.5 或更新版**。本机实测 Windows x64 和 Blender 5.2.4 LTS。请先确认平台支持 [MediaPipe](https://pypi.org/project/mediapipe/0.10.32/#files) 和 [LiteRT](https://pypi.org/project/ai-edge-litert/2.1.3/#files)。
 - 建议先选 5–30 秒的恒定帧率视频，主体单一，尽量让肩髋、双手、鞋底和脸清晰入镜。可先用下方原创测试人形，手指和表情均已绑定。

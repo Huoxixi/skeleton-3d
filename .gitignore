@@ -29,6 +29,13 @@ Thumbs.db
 *.csv
 *.np[yz]
 *.npz
+!studio/rig_assets/neutral.npz
+*.sk3d
+*.obj
+*.lib
+*.exp
+*.pdb
+projects/
 *.pc2
 data/
 models/
