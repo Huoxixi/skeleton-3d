@@ -13,13 +13,12 @@ import uuid
 
 SRC = Path(__file__).resolve().parent
 sys.path.insert(0, str(SRC))
-from studio_paths import HOME, MODELS, MODEL_HASHES, missing_models, expected_models, use_engine
+from studio_paths import REPO, HOME, MODELS, MODEL_HASHES, missing_models, expected_models, use_engine
 
 use_engine()
 HOME.mkdir(parents=True, exist_ok=True)
 for name in ['OPENBLAS_NUM_THREADS','OMP_NUM_THREADS','MKL_NUM_THREADS']:
     os.environ[name]='1'
-os.environ['RGB_MOCAP_DATA']=str(HOME)
 if sys.stderr is None:
     sys.stderr=(HOME/'studio.log').open('a',encoding='utf-8')
 if sys.stdout is None:
@@ -42,7 +41,7 @@ from viewport import Stage
 import contact
 import rig
 
-STUDIO_VERSION='0.2.13'
+STUDIO_VERSION='0.2.14'
 APP_TITLE='Skeleton 3D Studio '+STUDIO_VERSION
 MOVIES='Video (*.mp4 *.m4v *.mov *.avi *.mkv *.webm)'
 FILTER='Skeleton Studio (take.json *.sk3d)'
@@ -310,7 +309,7 @@ class Studio(QMainWindow):
         h=self.menuBar().addMenu('Help')
         add(h,'使用说明 / Controls',self.help,'F1')
         add(h,'Model Manager',self.models)
-        add(h,'Licenses',lambda:QDesktopServices.openUrl(QUrl.fromLocalFile(str(SRC/'licenses'))))
+        add(h,'许可协议与第三方声明 / Licenses and Notices',self.show_licenses)
         for key,fn in [('Space',self.play),('Left',lambda:self.step(-1)),('Right',lambda:self.step(1))]:
             a=QAction(self)
             a.setShortcut(QKeySequence(key))
@@ -485,6 +484,11 @@ class Studio(QMainWindow):
             value=QColorDialog.getColor(self.stage.body_color,self,'Actor colour')
         self.stage.set_body_color(value)
         self.tint.setStyleSheet('border: 1px solid #dedede; border-radius: 3px; background: '+self.stage.body_color.name())
+
+    def show_licenses(self):
+        from license_view import show_licenses
+        show_licenses(self, STUDIO_VERSION, REPO, SRC/'COMPONENTS.md',
+                      '本源码包随附中性人形。模型权重需自备，第三方组件和素材各自适用原许可。')
 
     def help(self):
         QMessageBox.information(self,APP_TITLE,HELP)

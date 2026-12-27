@@ -1,6 +1,10 @@
 # 从源码运行 Skeleton 3D Studio
 
-Studio 0.2.13 面向 Windows x64，使用本仓库的录像引擎。请下载或克隆**完整源码**，保留 `studio/`、`src/` 和 `tools/` 的相对位置。单独安装命令行 wheel 不包含桌面程序。预览使用中性人形，模型权重及 Blender 需另外准备。
+Studio 0.2.14 面向 Windows x64，使用本仓库的录像引擎。请下载或克隆**完整源码**，保留 `studio/`、`src/` 和 `tools/` 的相对位置。单独安装命令行 wheel 不包含桌面程序。预览使用中性人形，模型权重及 Blender 需另外准备。
+
+## 项目许可与组件来源
+
+从 **Help → 许可协议与第三方声明 / Licenses and Notices** 打开本项目的 [GPL-3.0-only 全文](../LICENSE)。切换到「组件与第三方声明」可查看[界面控件和图标](COMPONENTS.md)、[预览人形](rig_assets/SOURCE.md)及[录像引擎依赖](../THIRD_PARTY_NOTICES.md)的来源和使用范围。窗口从随附文件读取原文，离线可查。
 
 ## 安装并启动
 

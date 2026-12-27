@@ -14,7 +14,7 @@ ASSETS = {
     "studio/rig_assets/neutral.npz": "4152fe9a2ae933c9b265c3dfaccc6f59c93033a7afb4459cb2cfd7a4205a2ea6",
 }
 FILES = {
-    *ASSETS, "studio/rig_assets/SOURCE.md", "studio/COMPONENTS.md", "studio/RUN.md",
+    *ASSETS, "studio/license_view.py", "tests/test_studio_licenses.py", "studio/rig_assets/SOURCE.md", "studio/COMPONENTS.md", "studio/RUN.md",
     "studio/native/build.cmd", "studio/native/surface.cpp", "studio/Diagnose.cmd",
     "studio/assets/icons/check.svg", "studio/assets/icons/pause.svg", "studio/assets/icons/play.svg",
     "studio/licenses/RGB-MoCap-LICENSE.txt", "studio/licenses/RGB-MoCap-THIRD_PARTY_NOTICES.md",
