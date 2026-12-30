@@ -1,24 +1,69 @@
-# Skeleton 3D
+# Skeleton 3D Studio
 
-[中文](README.md) · [Releases](https://github.com/Huoxixi/skeleton-3d/releases/latest) · [GPL-3.0-only](LICENSE)
+![Studio with a synthetic clip, a 3D skeleton, foot locks and the two contact tracks](docs/images/studio-workspace.png)
 
-Extract a reusable motion track from one person's video on your CPU. Apply the
-same track to several rigged characters and edit the rotation keys in Blender.
-The video stays on your computer.
+Turn a video of one person into editable 3D animation on Windows. **Scrub the video and the character together, inspect a wrist turn or a landing, then take the motion into Blender.** Once the models are installed, processing stays on your computer.
 
-## Windows desktop viewer
+[中文](README.md) · [Studio 0.2.15 source ZIP](https://github.com/Huoxixi/skeleton-3d/releases/download/studio-v0.2.15/skeleton-3d-studio-v0.2.15.zip) · [Studio guide](studio/RUN.md) · [Model terms](THIRD_PARTY_NOTICES.md) · [CLI and Blender](#try-it-without-a-video) · [Changelog](CHANGELOG.md)
 
-[Download the Studio source](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.15.zip)
-or clone this repository. Studio 0.2.15 runs on the v0.3.0 capture engine.
-Use Python 3.12 and the MSVC x64 build tools. In a clean environment, install
-`python -m pip install ".[capture,studio]"`, run `studio\native\build.cmd`
-and start `python studio/studio.py`. See [setup and model requirements](studio/RUN.md)
-and [validation](docs/studio-validation.md). Supply your own licensed model files.
-Native capture can now process frames in parallel. Strong correction refines
-fast wrist turns, landings and short tracking gaps while retaining the video clock.
-**Help → Licenses and Notices** opens the [project license](LICENSE) first.
-The second tab lists [component credits and license texts](studio/COMPONENTS.md) for offline use.
-The desktop code lives in the source tree. The CLI wheel remains separate.
+**Thanks to [toyxyz and the RGB MoCap contributors](https://github.com/toyxyz/toyxyz_RGBMocap).** RGB MoCap inspired the synchronized video and 3D views and the workflow for editing each foot’s contact intervals on the timeline. Studio also adapts video, viewport and timeline controls under the MIT license and reuses three icons. Skeleton 3D supplies the capture pipeline, pose solver and mannequin renderer. [Component credits and changes](studio/COMPONENTS.md) · [Original license](studio/licenses/RGB-MoCap-LICENSE.txt) · [Upstream third-party notices](studio/licenses/RGB-MoCap-THIRD_PARTY_NOTICES.md)
+
+## See the same motion from two angles
+
+![The front view stays fixed while the other camera orbits the same synthetic arm raise and steps](docs/images/studio-motion.gif)
+
+The left camera stays in front. The right camera turns toward the side. Watch the foot locks change as the mannequin steps. Cyan marks the actor’s left foot and orange the right. A lock indicates a software constraint. Check the source video to judge weight bearing.
+
+Both illustrations use synthetic motion rendered in Studio. See [tests on recorded video](docs/studio-validation.md) for tracking results and limitations.
+
+## Make your first animation
+
+1. Drop in a short video of one person. Start with 5–30 seconds from a steady camera. Keep the face, hands and shoes in view.
+2. Choose **Lite** or **Native**, then **Reconstruct 3D**. The body, fingers, expressions and feet share the video clock.
+3. Press Space to pause, step with the arrow keys and drag the viewport to inspect posture in profile. To correct sliding, right-click a foot track, adjust the lock interval and select **Apply Correction**.
+4. Save a `.sk3d` project with Ctrl+S. Keep the video and results folder with it. From **File**, export BVH, NPZ, FBX or a silent comparison MP4. FBX export requires Blender.
+
+## Install on Windows
+
+The [Studio release](https://github.com/Huoxixi/skeleton-3d/releases/tag/studio-v0.2.15) contains desktop source for Windows x64. Install 64-bit Python 3.12, Visual Studio Build Tools with Desktop development with C++, and the Windows SDK. Unzip the source and open PowerShell beside `pyproject.toml`.
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install ".[capture,studio]"
+.\studio\native\build.cmd
+.\.venv\Scripts\python.exe -B -X utf8 studio/studio.py --check
+```
+
+After `Skeleton 3D Studio ready`, review the [model terms](THIRD_PARTY_NOTICES.md). For a first run, download and verify the three Lite tasks from Google, then launch Studio.
+
+```powershell
+.\.venv\Scripts\python.exe tools/fetch_model.py --full models
+.\.venv\Scripts\python.exe -B -X utf8 studio/studio.py
+```
+
+| Mode | Use it for | Models to supply in `models/` |
+| --- | --- | --- |
+| **Lite** | Your first capture, preview and export | MediaPipe pose, hand and face tasks |
+| **Native** | Limb recovery, local hand reconstruction and parallel capture where resources allow | Hand and face tasks plus separately licensed `detector.onnx`, `rtmw.onnx`, `instanthmr-medium.onnx` and `mhr-body.onnx` |
+
+Weights are distributed separately. Check the files in **Model Manager**. [Paths and model list](studio/RUN.md#选择模式) · [CLI release v0.3.0](https://github.com/Huoxixi/skeleton-3d/releases/tag/v0.3.0)
+
+## How it works
+
+- **Body and hands.** Native uses wrist crops to estimate 21 points per hand in 3D. The solver handles palm orientation and finger curl separately. The head, neck, chest and pelvis can rotate independently.
+- **Stance and contacts.** Strong correction targets persistent forward lean with a level camera. It preserves observed wrist reversals and adjusts knee and ankle motion together at landings. Overlapping hands, long occlusions and people crossing paths still need review.
+- **Face and animation.** Edit facial and bone keys in Blender. Double-rate preview interpolates between valid 3D poses while preserving clip duration. [Native stage tools](docs/full-capture.md#原生舞台与出片) for cloth and hair require compatible rigs.
+
+## Processing time
+
+We ran each version once on the same **7.93-second** video on Windows x64 with a Ryzen 7 8745H. Native capture with limb review processed all 238 frames on each of three passes. Studio 0.2.15 merges parallel results in video order.
+
+| One run per version | Studio 0.2.14 | Studio 0.2.15 |
+| --- | ---: | ---: |
+| Extraction through writing motion files | 304.94 s | **88.27 s** |
+| Capture process peak working set | 838 MiB | 1,746 MiB |
+
+Extraction took about **71% less time** on this clip. In 0.2.15 the first pose appeared **93.67 seconds** after clicking Reconstruct. The two runs were on different days. Timing depends on resolution, memory and CPU load. Choose Eco when memory is tight. [Test conditions and motion evaluation](docs/studio-validation.md)
 
 ## Try it without a video
 
@@ -63,5 +108,7 @@ tracks and videos are excluded. Keep generated data private.
 
 The v1 body-only command `skeleton-mocap clip.mp4 --model models/pose_landmarker_full.task --out motion.json` remains available.
 
-[Validation](docs/validation.md) · [Contributing](CONTRIBUTING.md) ·
+Open **Help → Licenses and Notices** to read the [GPL-3.0-only license](LICENSE) and component notices offline.
+
+[CI](https://github.com/Huoxixi/skeleton-3d/actions/workflows/ci.yml) · [Validation](docs/validation.md) · [Contributing](CONTRIBUTING.md) ·
 [Report security issues privately](SECURITY.md) · [Third-party notices](THIRD_PARTY_NOTICES.md)

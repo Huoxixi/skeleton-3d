@@ -14,6 +14,10 @@ Studio 0.2.15 随 Skeleton 3D 源码发布。整体许可为 [GPL-3.0-only](../L
 
 [neutral.npz](rig_assets/neutral.npz) 由 [MakeHuman Community 的 CC0 基础数据](rig_assets/SOURCE.md) 离线生成，包含静态网格、骨架与蒙皮权重。附有[生成脚本](tools/make_neutral.py)及输入清单。已用相同基础数据重建并核对 SHA-256。
 
+## 首页演示
+
+[工作台截图](../docs/images/studio-workspace.png)和[视口动画](../docs/images/studio-motion.gif)使用上述中性人形和 Studio 视口。示例由程序生成 180 帧抬臂、转身和交替抬脚的姿势及脚锁区间，截图展示第 89 帧。动图左侧固定视角，右侧转动相机并显示骨骼。两侧使用同一条合成动作。
+
 ## 本地渲染器
 
 [surface.cpp](native/surface.cpp) 和 [build.cmd](native/build.cmd) 是本项目的 GPL-3.0-only 源码。Windows x64 上执行 `studio\native\build.cmd`，用 MSVC 编译 `studio/surface.dll`，供 Stage 逐帧调用 `skin` 和 `surface`。编译产物留在本机。已在 Windows x64 上验证编译、动态库加载及 Qt 离屏绘制。

@@ -1,28 +1,69 @@
-# Skeleton 3D · 单人视频动捕
+# Skeleton 3D Studio
 
-[![CI](https://github.com/Huoxixi/skeleton-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/Huoxixi/skeleton-3d/actions/workflows/ci.yml)
-[English](README.en.md) · [下载 Studio 源码](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.15.zip) · [命令行发行版](https://github.com/Huoxixi/skeleton-3d/releases/tag/v0.3.0) · [更新记录](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
+![Skeleton 3D Studio 工作台，左侧为示例画面，右侧为三维骨架与足底接触圈，下方为双脚锁定时间轴](docs/images/studio-workspace.png)
 
-用一段单人录像，在 [**Skeleton 3D Studio**](studio/RUN.md) 里同步查看原片、三维人形与脚底接触，也可以驱动 Blender 人形。**身体、十指、表情和足底共用视频时间轴**。换角色时复用动作文件，旋转、表情和垂直位移可在 Blender 里继续编辑。视频在本机处理，无需上传。
+用一段单人视频制作可编辑的三维动画。**在 Windows 上逐帧对照原片和三维人形，检查转腕、落脚和表情，再把动作带进 Blender。** 模型就绪后，视频和动作数据都在本机处理。
 
-**Studio 0.2.15** 新增 Native 并行提取，改进头颈显示、站姿、快速转腕、落地和短暂遮挡后的动作衔接。详见[验证结果与适用范围](docs/studio-validation.md)。
+[English](README.en.md) · [下载 Studio 0.2.15 源码](https://github.com/Huoxixi/skeleton-3d/releases/download/studio-v0.2.15/skeleton-3d-studio-v0.2.15.zip) · [使用指南](studio/RUN.md) · [模型与许可](THIRD_PARTY_NOTICES.md) · [命令行与 Blender](#命令行与-blender) · [更新记录](CHANGELOG.md)
 
-| 想做什么 | 入口 | 得到什么 |
+**致谢 [toyxyz 的 RGB MoCap](https://github.com/toyxyz/toyxyz_RGBMocap) 及其贡献者。** 我们借鉴了原片与三维视口同步回放、在时间轴上分脚编辑接触区间的设计。Studio 还在 MIT 许可下改写了部分视频、视口和时间轴控件，沿用了三个图标。下文的动作提取、姿态解算与人形渲染使用 Skeleton 3D 的实现。[组件与改动](studio/COMPONENTS.md) · [原始许可](studio/licenses/RGB-MoCap-LICENSE.txt) · [上游第三方声明](studio/licenses/RGB-MoCap-THIRD_PARTY_NOTICES.md)
+
+## 从正面看到侧面
+
+![同一段合成动作，左侧固定正面，右侧环绕观察抬臂、换脚和脚底接触圈](docs/images/studio-motion.gif)
+
+左边固定正面，右边转到侧面。看人物抬腿时，脚下的圆圈会随锁定区间切换。**青色是人物的左脚，橙色是右脚。** 圆圈表示软件的锁脚状态，实际承重需要对照原片判断。
+
+截图和动图均由 Studio 使用中性人形与合成动作绘制，用于演示界面。真人录像的[实测结果与限制](docs/studio-validation.md)单独列出。
+
+## 用自己的录像做第一段动画
+
+1. **导入视频。** 拖入一段单人全身录像，先试 5–30 秒。尽量固定机位，让脸、双手和鞋底都在画面内。
+2. **提取动作。** 选 Lite 或 Native，点击 **Reconstruct 3D**。身体、手指、面部和脚部支撑共用原片时间轴。
+3. **逐帧检查。** 空格暂停，方向键前后逐帧。拖动三维视口检查侧面的躯干倾角。脚底滑动时，在对应脚轨上右击调整锁定区间，再点 **Apply Correction**。
+4. **保存与导出。** 用 Ctrl+S 保存 `.sk3d` 工程，保留原片和结果目录。通过 **File** 导出 BVH、NPZ、FBX 或静音对照 MP4。FBX 需要 Blender。换角色时可以复用同一份动作。
+
+## 在 Windows 上安装
+
+本次提供 **Windows x64 桌面源码**。准备 Python 3.12 x64、Visual Studio Build Tools 的「使用 C++ 的桌面开发」和 Windows SDK。[下载并校验源码包](https://github.com/Huoxixi/skeleton-3d/releases/tag/studio-v0.2.15)，解压后在含 `pyproject.toml` 的目录打开 PowerShell。
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install ".[capture,studio]"
+.\studio\native\build.cmd
+.\.venv\Scripts\python.exe -B -X utf8 studio/studio.py --check
+```
+
+看到 `Skeleton 3D Studio ready` 后，阅读[模型使用条件](THIRD_PARTY_NOTICES.md)。第一次试用建议从 Lite 开始。下面两行会从 Google 下载并校验三个模型，然后启动 Studio。
+
+```powershell
+.\.venv\Scripts\python.exe tools/fetch_model.py --full models
+.\.venv\Scripts\python.exe -B -X utf8 studio/studio.py
+```
+
+| 模式 | 适合的工作 | 需要准备的模型 |
 | --- | --- | --- |
-| 在 Windows x64 上使用可视化工作台 | [Studio 0.2.15 安装与使用](studio/RUN.md) | 逐帧回看、旋转视角、修订脚部锁定区间、导出动作和视频 |
-| 先看一个离线示例 | `tools/demo.py` | 程序生成的几何人形和 61 帧抬臂动画，无需视频或模型 |
-| 从自己的视频提取动作 | **`skeleton-capture`** | `motion.json`、`performance.npz`，包含逐指、眼睑、口型、眉部和足部支撑 |
-| 使用 RTMW 与 InstantHMR | `skeleton-capture --native` | 沿用相同的动作格式，需另行取得四个指定 ONNX 文件及相应使用权 |
-| 只需身体关键点 | `skeleton-mocap` | 兼容 v0.2 的 23 点动作文件 |
-| 研究原生舞台与渲染 | [原生工具](docs/full-capture.md#原生舞台与出片) | 特定绑定的布料、发束、接触、相机、补帧、原声封装与复核脚本 |
+| **Lite** | 跑通导入、预览与导出 | MediaPipe 姿态、手部、面部三个任务文件 |
+| **Native** | 复核遮挡肢体和腕部局部细节，按可用资源并行提取 | 手部和面部任务文件，另需自备有使用权的 `detector.onnx`、`rtmw.onnx`、`instanthmr-medium.onnx`、`mhr-body.onnx` |
 
-## Windows 桌面版
+权重需单独取得。将文件放在 `models/`，打开 **Model Manager** 核对文件摘要。[模型清单与路径设置](studio/RUN.md#选择模式) · [命令行独立发行版 v0.3.0](https://github.com/Huoxixi/skeleton-3d/releases/tag/v0.3.0)
 
-[下载含 Studio 的源码](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.15.zip) 或克隆当前仓库。Studio 0.2.15 使用 v0.3.0 录像引擎，两个版本号独立维护。准备 Python 3.12、Visual Studio C++ x64 构建工具和所需模型后，按[运行指南](studio/RUN.md)编译预览组件并启动。模型由用户另行取得，操作只读写本机文件。
+## 动作是怎样生成的
 
-从 **Help → 许可协议与第三方声明 / Licenses and Notices** 可离线查看[项目许可](LICENSE)及[组件来源与改动](studio/COMPONENTS.md)。
+- **身体与手部。** Native 从原片裁出腕部区域，估计每只手的 21 个三维点。解算时分别处理掌面朝向和手指弯曲，头颈、胸腔和腰胯也可以独立转动。
+- **站姿与落地。** 固定水平机位可用 Strong 校正持续前倾。快速翻掌时保留有观测支持的反向点，落地时联动处理膝踝。双手重叠后仍可能跳变，长时间遮挡和多人交错会影响跟踪。
+- **表情与出片。** 在 Blender 中可以继续编辑眨眼、眉部、口型和骨骼关键帧。双倍帧率预览在相邻有效姿势之间计算三维中间姿势，保留原片时长。[专用绑定的布料、发束和原生渲染](docs/full-capture.md#原生舞台与出片)需要自备相应角色工程。
 
-工作台分开求解头颈、胸腔和脊柱。Native 模式会从腕部裁片估计每只手的 21 个三维点，分别处理握姿和掌面转动。手指遮挡、交叠和支撑仍需复核。见[实测结果与限制](docs/studio-validation.md)。
+## 处理一段视频需要多久
+
+在 Windows x64、Ryzen 7 8745H 上，两版分别处理同一段 **7.93 秒**录像，均使用 Native 并开启遮挡复核。0.2.15 按原帧顺序合并并行结果，三遍处理各保留 238 帧。
+
+| 同片单次实测 | Studio 0.2.14 | Studio 0.2.15 |
+| --- | ---: | ---: |
+| 从读取原片到写出动作文件 | 304.94 秒 | **88.27 秒** |
+| 提取进程峰值工作集 | 838 MiB | 1,746 MiB |
+
+这段录像的提取用时缩短约 **71%**。新版从点击重建到看到首帧共 **93.67 秒**。两次测试在不同日期进行，实际耗时随分辨率、可用内存和处理器负载变化。内存紧张时可以选 Eco。[完整测试条件和动作复测](docs/studio-validation.md)
 
 ## 命令行与 Blender
 
@@ -106,4 +147,4 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 
 ## 验证与许可
 
-查看[实测与复开检查](docs/validation.md)、[贡献指南](CONTRIBUTING.md)和[安全反馈](SECURITY.md)。项目整体采用 [GPL-3.0-only](LICENSE)，上游适配保留各自许可。详见[第三方声明](THIRD_PARTY_NOTICES.md)、[代码来源](SOURCE.json)与[资料采用记录](docs/外部资料采用记录.md)。
+在 **Help → 许可协议与第三方声明** 中可离线查阅项目和各组件的许可原文。查看[持续集成结果](https://github.com/Huoxixi/skeleton-3d/actions/workflows/ci.yml)、[实测与复开检查](docs/validation.md)、[贡献指南](CONTRIBUTING.md)和[安全反馈](SECURITY.md)。项目整体采用 [GPL-3.0-only](LICENSE)，上游适配保留各自许可。详见[第三方声明](THIRD_PARTY_NOTICES.md)、[代码来源](SOURCE.json)与[资料采用记录](docs/外部资料采用记录.md)。
