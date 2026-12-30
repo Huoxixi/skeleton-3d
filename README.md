@@ -8,7 +8,7 @@
 
 原片为 Paul Sandburg Fitness 的 [Jumping Jacks](https://www.youtube.com/watch?v=GcfADxQr0kI)（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）。节选后裁去两侧背景、静音并加入动捕画面。[素材来源与生成设置](studio/COMPONENTS.md#真人动作对照)
 
-[English](README.en.md) · [下载 Studio 0.2.15 源码](https://github.com/Huoxixi/skeleton-3d/releases/download/studio-v0.2.15/skeleton-3d-studio-v0.2.15.zip) · [使用指南](studio/RUN.md) · [模型与许可](THIRD_PARTY_NOTICES.md) · [命令行与 Blender](#命令行与-blender) · [更新记录](CHANGELOG.md)
+[English](README.en.md) · [下载 Studio 0.2.15 源码](https://github.com/Huoxixi/skeleton-3d/releases/download/studio-v0.2.15/skeleton-3d-studio-v0.2.15.zip) · [交给 AI 安装和使用](#让-ai-帮你安装和使用) · [使用指南](studio/RUN.md) · [模型与许可](THIRD_PARTY_NOTICES.md) · [命令行与 Blender](#命令行与-blender) · [更新记录](CHANGELOG.md)
 
 **致谢 [toyxyz 的 RGB MoCap](https://github.com/toyxyz/toyxyz_RGBMocap) 及其贡献者。** 我们借鉴了原片与三维视口同步回放、在时间轴上分脚编辑接触区间的设计。Studio 还在 MIT 许可下改写了部分视频、视口和时间轴控件，沿用了三个图标。下文的动作提取、姿态解算与人形渲染使用 Skeleton 3D 的实现。[组件与改动](studio/COMPONENTS.md) · [原始许可](studio/licenses/RGB-MoCap-LICENSE.txt) · [上游第三方声明](studio/licenses/RGB-MoCap-THIRD_PARTY_NOTICES.md)
 
@@ -24,6 +24,29 @@
 2. **提取动作。** 选 Lite 或 Native，点击 **Reconstruct 3D**。身体、手指、面部和脚部支撑共用原片时间轴。
 3. **逐帧检查。** 空格暂停，方向键前后逐帧。拖动三维视口检查侧面的躯干倾角。脚底滑动时，在对应脚轨上右击调整锁定区间，再点 **Apply Correction**。
 4. **保存与导出。** 用 Ctrl+S 保存 `.sk3d` 工程，保留原片和结果目录。通过 **File** 导出 BVH、NPZ、FBX 或静音对照 MP4。FBX 需要 Blender。换角色时可以复用同一份动作。
+
+## 让 AI 帮你安装和使用
+
+在能操作本机文件和终端的 AI 编程助手（如 Codex）中打开项目文件夹，复制下面的指令。还没下载源码时，也可以从空文件夹开始。
+
+```text
+请在这台 Windows 电脑上安装并启动 Skeleton 3D Studio。
+项目地址是 https://github.com/Huoxixi/skeleton-3d 。已有源码就复用，否则克隆到新目录。
+先读 AGENTS.md 和 docs/AGENT_GUIDE.md，旧版缺少文档时从仓库 main 分支读取。
+检查本机环境与已有模型。
+首次使用选 Lite。保留现有模型、工程和设置，完成自检后打开工作台。
+告诉我哪些检查已通过、下次怎么启动。需要我接受条款或手动准备文件时，说明具体步骤。
+```
+
+要让 AI 直接处理视频，把下面这段也发给它，换成你的文件路径。
+
+```text
+请用 Studio 把“D:\Videos\我的录像.mp4”转成三维动作，使用 Lite 模式。
+视频只在本机处理，结果存到新目录。完成后重开工程，核对原片和三维预览是否同步。
+请告诉我跟踪到多少帧、提取用时和 take.json 的完整路径，并打开结果供我回看。
+```
+
+已有授权的 Native 模型时，把上面的模式改为“Native，开启遮挡肢体复核”。[AI 操作指南](docs/AGENT_GUIDE.md)包含命令、模型核对、故障处理和导出方法。
 
 ## 在 Windows 上安装
 

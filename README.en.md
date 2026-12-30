@@ -8,7 +8,7 @@ Turn a video of one person into editable 3D animation on Windows. **Scrub the vi
 
 Footage from [Jumping Jacks](https://www.youtube.com/watch?v=GcfADxQr0kI) by Paul Sandburg Fitness ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). We trimmed, cropped, resized and muted the excerpt and added the 3D view. [Source and capture settings](studio/COMPONENTS.md#真人动作对照)
 
-[中文](README.md) · [Studio 0.2.15 source ZIP](https://github.com/Huoxixi/skeleton-3d/releases/download/studio-v0.2.15/skeleton-3d-studio-v0.2.15.zip) · [Studio guide](studio/RUN.md) · [Model terms](THIRD_PARTY_NOTICES.md) · [CLI and Blender](#try-it-without-a-video) · [Changelog](CHANGELOG.md)
+[中文](README.md) · [Studio 0.2.15 source ZIP](https://github.com/Huoxixi/skeleton-3d/releases/download/studio-v0.2.15/skeleton-3d-studio-v0.2.15.zip) · [Use an AI agent](#install-and-use-studio-with-an-ai-agent) · [Studio guide](studio/RUN.md) · [Model terms](THIRD_PARTY_NOTICES.md) · [CLI and Blender](#try-it-without-a-video) · [Changelog](CHANGELOG.md)
 
 **Thanks to [toyxyz and the RGB MoCap contributors](https://github.com/toyxyz/toyxyz_RGBMocap).** RGB MoCap inspired the synchronized video and 3D views and the workflow for editing each foot’s contact intervals on the timeline. Studio also adapts video, viewport and timeline controls under the MIT license and reuses three icons. Skeleton 3D supplies the capture pipeline, pose solver and mannequin renderer. [Component credits and changes](studio/COMPONENTS.md) · [Original license](studio/licenses/RGB-MoCap-LICENSE.txt) · [Upstream third-party notices](studio/licenses/RGB-MoCap-THIRD_PARTY_NOTICES.md)
 
@@ -24,6 +24,30 @@ The left panel shows the input video. Orbit the 3D view on the right and toggle 
 2. Choose **Lite** or **Native**, then **Reconstruct 3D**. The body, fingers, expressions and feet share the video clock.
 3. Press Space to pause, step with the arrow keys and drag the viewport to inspect posture in profile. To correct sliding, right-click a foot track, adjust the lock interval and select **Apply Correction**.
 4. Save a `.sk3d` project with Ctrl+S. Keep the video and results folder with it. From **File**, export BVH, NPZ, FBX or a silent comparison MP4. FBX export requires Blender.
+
+## Install and use Studio with an AI agent
+
+Open the project folder in a local coding agent such as Codex that can use your terminal and files. If you have no checkout yet, start in an empty folder. Paste this request.
+
+```text
+Install and launch Skeleton 3D Studio on this Windows PC.
+Use an existing checkout or clone https://github.com/Huoxixi/skeleton-3d into a new folder.
+Read AGENTS.md and docs/AGENT_GUIDE.en.md first. If missing, read them on the main branch.
+Inspect my environment and existing models.
+Start with Lite. Preserve my models, projects and settings. Run the checks and open Studio.
+Tell me what passed, how to start it next time, and which terms or files need my attention.
+```
+
+To capture a video, add this request with your own file path.
+
+```text
+Use Studio in Lite mode to capture motion from "D:\Videos\my clip.mp4".
+Keep the video on this computer and write the result to a fresh directory.
+Reopen the project and verify that the video and 3D preview are in sync.
+Report tracked frames, extraction time and the full path to take.json. Open it for review.
+```
+
+If you have the licensed Native models, request “Native with occluded limb review” instead of Lite. The [agent guide](docs/AGENT_GUIDE.en.md) covers commands, model checks, troubleshooting and exports.
 
 ## Install on Windows
 
