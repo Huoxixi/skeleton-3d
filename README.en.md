@@ -1,20 +1,22 @@
 # Skeleton 3D Studio
 
-![Studio with a synthetic clip, a 3D skeleton, foot locks and the two contact tracks](docs/images/studio-workspace.png)
-
 Turn a video of one person into editable 3D animation on Windows. **Scrub the video and the character together, inspect a wrist turn or a landing, then take the motion into Blender.** Once the models are installed, processing stays on your computer.
+
+[![Front-facing jumping jacks with the original video on the left and the corresponding 3D body, skeleton and foot locks on the right](docs/images/jumping-jacks.webp)](https://github.com/Huoxixi/skeleton-3d/raw/main/docs/images/jumping-jacks.mp4)
+
+**The video on the left drives the 3D motion on the right.** Studio 0.2.15 reconstructed seven consecutive jumping jacks. Both views play in sync at the original speed. [Watch the HD MP4](https://github.com/Huoxixi/skeleton-3d/raw/main/docs/images/jumping-jacks.mp4).
+
+Footage from [Jumping Jacks](https://www.youtube.com/watch?v=GcfADxQr0kI) by Paul Sandburg Fitness ([CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)). We trimmed, cropped, resized and muted the excerpt and added the 3D view. [Source and capture settings](studio/COMPONENTS.md#真人动作对照)
 
 [中文](README.md) · [Studio 0.2.15 source ZIP](https://github.com/Huoxixi/skeleton-3d/releases/download/studio-v0.2.15/skeleton-3d-studio-v0.2.15.zip) · [Studio guide](studio/RUN.md) · [Model terms](THIRD_PARTY_NOTICES.md) · [CLI and Blender](#try-it-without-a-video) · [Changelog](CHANGELOG.md)
 
 **Thanks to [toyxyz and the RGB MoCap contributors](https://github.com/toyxyz/toyxyz_RGBMocap).** RGB MoCap inspired the synchronized video and 3D views and the workflow for editing each foot’s contact intervals on the timeline. Studio also adapts video, viewport and timeline controls under the MIT license and reuses three icons. Skeleton 3D supplies the capture pipeline, pose solver and mannequin renderer. [Component credits and changes](studio/COMPONENTS.md) · [Original license](studio/licenses/RGB-MoCap-LICENSE.txt) · [Upstream third-party notices](studio/licenses/RGB-MoCap-THIRD_PARTY_NOTICES.md)
 
-## See the same motion from two angles
+## Inspect the motion frame by frame
 
-![The front view stays fixed while the other camera orbits the same synthetic arm raise and steps](docs/images/studio-motion.gif)
+![Studio with a synthetic clip, a 3D skeleton, foot locks and the two contact tracks](docs/images/studio-workspace.png)
 
-The left camera stays in front. The right camera turns toward the side. Watch the foot locks change as the mannequin steps. Cyan marks the actor’s left foot and orange the right. A lock indicates a software constraint. Check the source video to judge weight bearing.
-
-Both illustrations use synthetic motion rendered in Studio. See [tests on recorded video](docs/studio-validation.md) for tracking results and limitations.
+The left panel shows the input video. Orbit the 3D view on the right and toggle the skeleton overlay. Cyan marks a lock on the actor’s left foot and orange marks the right. Check the video to judge weight bearing. The workspace screenshot and [two-angle preview](docs/images/studio-motion.gif) use synthetic motion.
 
 ## Make your first animation
 
@@ -103,8 +105,8 @@ additional licensed RTMW and InstantHMR assets, see [native mode](docs/full-capt
 It uses the same v2 motion format. Monocular depth can be wrong. The six
 facial channels distinguish tracked frames from generated blinks. A keyed
 finger may be estimated during gaps. Horizontal foot anchoring, cloth and
-hair tools require specific local rigs. Models, characters, personal motion
-tracks and videos are excluded. Keep generated data private.
+hair tools require specific local rigs. The repository excludes model weights, custom rigs, personal motion
+tracks and private recordings. Keep generated data private.
 
 The v1 body-only command `skeleton-mocap clip.mp4 --model models/pose_landmarker_full.task --out motion.json` remains available.
 

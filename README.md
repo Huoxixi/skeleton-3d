@@ -1,20 +1,22 @@
 # Skeleton 3D Studio
 
-![Skeleton 3D Studio 工作台，左侧为示例画面，右侧为三维骨架与足底接触圈，下方为双脚锁定时间轴](docs/images/studio-workspace.png)
-
 用一段单人视频制作可编辑的三维动画。**在 Windows 上逐帧对照原片和三维人形，检查转腕、落脚和表情，再把动作带进 Blender。** 模型就绪后，视频和动作数据都在本机处理。
+
+[![正面全身开合跳。左侧为真人原片，右侧为同帧三维人形、骨架和分脚接触圈](docs/images/jumping-jacks.webp)](https://github.com/Huoxixi/skeleton-3d/raw/main/docs/images/jumping-jacks.mp4)
+
+**左边是真人原片，右边是 Studio 0.2.15 从同一段录像生成的三维动作。** 连续 7 次开合跳，原速同步播放。点击画面[查看高清 MP4](https://github.com/Huoxixi/skeleton-3d/raw/main/docs/images/jumping-jacks.mp4)。
+
+原片为 Paul Sandburg Fitness 的 [Jumping Jacks](https://www.youtube.com/watch?v=GcfADxQr0kI)（[CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)）。节选后裁去两侧背景、静音并加入动捕画面。[素材来源与生成设置](studio/COMPONENTS.md#真人动作对照)
 
 [English](README.en.md) · [下载 Studio 0.2.15 源码](https://github.com/Huoxixi/skeleton-3d/releases/download/studio-v0.2.15/skeleton-3d-studio-v0.2.15.zip) · [使用指南](studio/RUN.md) · [模型与许可](THIRD_PARTY_NOTICES.md) · [命令行与 Blender](#命令行与-blender) · [更新记录](CHANGELOG.md)
 
 **致谢 [toyxyz 的 RGB MoCap](https://github.com/toyxyz/toyxyz_RGBMocap) 及其贡献者。** 我们借鉴了原片与三维视口同步回放、在时间轴上分脚编辑接触区间的设计。Studio 还在 MIT 许可下改写了部分视频、视口和时间轴控件，沿用了三个图标。下文的动作提取、姿态解算与人形渲染使用 Skeleton 3D 的实现。[组件与改动](studio/COMPONENTS.md) · [原始许可](studio/licenses/RGB-MoCap-LICENSE.txt) · [上游第三方声明](studio/licenses/RGB-MoCap-THIRD_PARTY_NOTICES.md)
 
-## 从正面看到侧面
+## 在工作台里逐帧检查
 
-![同一段合成动作，左侧固定正面，右侧环绕观察抬臂、换脚和脚底接触圈](docs/images/studio-motion.gif)
+![Skeleton 3D Studio 工作台，左侧为示例画面，右侧为三维骨架与足底接触圈，下方为双脚锁定时间轴](docs/images/studio-workspace.png)
 
-左边固定正面，右边转到侧面。看人物抬腿时，脚下的圆圈会随锁定区间切换。**青色是人物的左脚，橙色是右脚。** 圆圈表示软件的锁脚状态，实际承重需要对照原片判断。
-
-截图和动图均由 Studio 使用中性人形与合成动作绘制，用于演示界面。真人录像的[实测结果与限制](docs/studio-validation.md)单独列出。
+工作台左侧显示输入视频，右侧可以旋转视角、叠加骨架。**青色圈表示人物左脚锁定，橙色圈表示右脚锁定。** 实际承重需要对照原片判断。上图使用合成动作演示界面，也可以[查看双视角动图](docs/images/studio-motion.gif)。
 
 ## 用自己的录像做第一段动画
 
@@ -139,7 +141,7 @@ blender --background --factory-startup --disable-autoexec --python-exit-code 1 -
 
 指骨按 `left_index_1` 到 `left_index_3` 这样的名称从近到远映射，默认表情名称是 `blink`、`open`、`smile`、`round`、`brow_up` 和 `brow_down`。脚底修正需要双脚有蒙皮权重，默认以 Z=0 为地面。用 `--no-ground` 可关闭。[自定义映射与足底约束](docs/full-capture.md)列出了完整要求。
 
-**能力边界**　单目深度是估计值。遮挡和多人交错可能导致跟踪中断，自动补眨与实测分开标记。通用骨架做垂直贴地，水平锁脚、衣物和发束碰撞依赖指定绑定。素材、权重及个人动作文件均未打包。请保管好本机生成的面部、动作记录与工程。
+**能力边界**　单目深度是估计值。遮挡和多人交错可能导致跟踪中断，自动补眨与实测分开标记。通用骨架做垂直贴地，水平锁脚、衣物和发束碰撞依赖指定绑定。专用角色、权重及个人动作文件均未打包。请保管好本机生成的面部、动作记录与工程。
 
 ## 兼容入口
 

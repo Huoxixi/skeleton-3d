@@ -11,7 +11,9 @@ ROOT = Path(__file__).resolve().parents[1]
 # Only this exact public CC0-derived neutral mesh is allowed. Other NPZ
 # files can carry personal motion data or proprietary model parameters.
 ASSETS = {
-    # Only the reviewed Studio screenshot and synthetic animation may ship.
+    # Pin the reviewed Studio examples, including the attributed CC BY excerpt.
+    "docs/images/jumping-jacks.webp": "e5fbee30eaebd302fc0e50b80e21ca637d403c3a26cad971b5392e02ab3ef7d2",
+    "docs/images/jumping-jacks.mp4": "a87b8e2bea69c5a48b0051f93a92ec822a32e95434ab6cab5289a2e073210e32",
     "docs/images/studio-workspace.png": "c73e6935f3d899f37742ca1c3251ea6dd7a669749b2e361c1000edb3192c2265",
     "docs/images/studio-motion.gif": "151c6bf2195840b79fcf20f52ffedfe4cac594dca8ecfb35398bbbe6eb3878b9",
     "studio/rig_assets/neutral.npz": "4152fe9a2ae933c9b265c3dfaccc6f59c93033a7afb4459cb2cfd7a4205a2ea6",

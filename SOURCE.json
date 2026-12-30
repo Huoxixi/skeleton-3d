@@ -10,7 +10,9 @@
     "src/privacy_skeleton/hmr_crop.py": "Apache-2.0",
     "studio/rgb/": "MIT",
     "studio/assets/icons/": "MIT",
-    "studio/rig_assets/neutral.npz": "CC0-1.0"
+    "studio/rig_assets/neutral.npz": "CC0-1.0",
+    "docs/images/jumping-jacks.webp#footage": "CC-BY-3.0",
+    "docs/images/jumping-jacks.mp4#footage": "CC-BY-3.0"
   },
   "studio": {
     "version": "0.2.15",

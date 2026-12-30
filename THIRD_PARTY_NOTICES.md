@@ -66,7 +66,7 @@ permission, attribution and noncommercial use. Do not redistribute the assets.
 
 本项目整体采用 GPL-3.0-only，手部几何、面部索引和部分推理适配保留 Apache-2.0。安装依赖、取得模型、导入角色和使用视频分别适用各自的条款。再次打包运行环境时，请逐项检查实际随附的组件和许可。
 
-输入视频、录音、专用角色、贴图、模型权重及由个人素材生成的动作文件均不随本项目分发。用户需自行取得相关使用及传播权利。上游项目未为本项目提供背书。
+个人输入视频、录音、专用角色、贴图、模型权重及由个人素材生成的动作文件均不随本项目分发。用户需自行取得相关使用及传播权利。上游项目未为本项目提供背书。
 
 ## Skeleton 3D Studio
 
@@ -76,4 +76,13 @@ the RGB MoCap UI components and icons, their original notices and the
 derived from CC0 source data. It contains no user recording or motion.
 PySide6 Essentials, Shiboken6, Pillow and psutil are installed separately.
 The source distribution excludes proprietary models, specialized character
-assets, compiled libraries, media and personal motion data.
+assets, compiled libraries, private media and personal motion data.
+
+## README video
+
+The [animated preview](docs/images/jumping-jacks.webp) and [MP4](docs/images/jumping-jacks.mp4)
+include footage from [Jumping Jacks](https://www.youtube.com/watch?v=GcfADxQr0kI) by Paul Sandburg Fitness
+([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Jumping_Jacks-GcfADxQr0kI.webm), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)).
+We excerpted, cropped, resized and muted the footage and added titles and
+a synchronized 3D reconstruction. The original footage retains its own
+license. No endorsement is implied. [Details](studio/COMPONENTS.md#真人动作对照).

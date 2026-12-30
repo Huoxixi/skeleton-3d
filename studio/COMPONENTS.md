@@ -14,7 +14,17 @@ Studio 0.2.15 随 Skeleton 3D 源码发布。整体许可为 [GPL-3.0-only](../L
 
 [neutral.npz](rig_assets/neutral.npz) 由 [MakeHuman Community 的 CC0 基础数据](rig_assets/SOURCE.md) 离线生成，包含静态网格、骨架与蒙皮权重。附有[生成脚本](tools/make_neutral.py)及输入清单。已用相同基础数据重建并核对 SHA-256。
 
-## 首页演示
+## 真人动作对照
+
+[首页预览](../docs/images/jumping-jacks.webp)和[高清 MP4](../docs/images/jumping-jacks.mp4)均取自 Paul Sandburg Fitness 于 2020 年发布的 [Jumping Jacks](https://www.youtube.com/watch?v=GcfADxQr0kI)。[Wikimedia Commons 文件页](https://commons.wikimedia.org/wiki/File:Jumping_Jacks-GcfADxQr0kI.webm)标注 [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/)。保留作者署名，作者未参与本项目，示例不表示其推荐本软件。
+
+- **原片。** 从 1920 × 1080 的视频取连续 256 帧，在横向第 640 至 1599 像素处固定裁成 960 × 1080，保留全高。将这段录像直接送入 Studio。两栏均展示原文件中从零计数的第 389 至 577 帧，约 12.98 至 19.29 秒。
+- **生成。** 使用公开版 [Studio 0.2.15](https://github.com/Huoxixi/skeleton-3d/tree/studio-v0.2.15) 的 Native 模式、遮挡肢体复核、Strong 校正与 Normal 自动脚锁。右侧用中性人形和固定正面机位渲染，开启骨架和锁脚圈。未手调姿势、补帧或变速。
+- **播放。** 逐帧并排、缩放、静音并加上栏名和署名。MP4 共 189 帧，1728 × 1044，帧率为 30000/1001。WebP 保留相同的 189 帧。此例便于查看手脚开合节奏，快速腾空的高度和手指姿态仍有偏差。
+
+**Recording and settings.** The example uses a muted 6.31-second excerpt of the credited footage, cropped to the full-height central subject and resized. We added labels and paired each frame with its automatic Native reconstruction using limb review, Strong correction and Normal foot locks. The camera stays fixed. All 189 poses play at source speed, with no manual edits or interpolation. Jump height and finger poses remain approximate.
+
+## 合成动作演示
 
 [工作台截图](../docs/images/studio-workspace.png)和[视口动画](../docs/images/studio-motion.gif)使用上述中性人形和 Studio 视口。示例由程序生成 180 帧抬臂、转身和交替抬脚的姿势及脚锁区间，截图展示第 89 帧。动图左侧固定视角，右侧转动相机并显示骨骼。两侧使用同一条合成动作。
 
