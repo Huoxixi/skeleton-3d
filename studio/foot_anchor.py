@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Planar sole anchoring, adapted from scripts/native_anon_plant_anchor.py.
 
 Use a single whole-body trajectory plus independent leg IK. All calculations
@@ -153,6 +154,19 @@ def correct(solved, active, fps, floor, weight, airborne):
     shift = np.zeros((len(active), 3), np.float32)
     shift[:, [0, 2]] = (root + extra) * weight
     shift[:, 1] = floor
+    if 'camera_pitch_delta' in solved and weight == 1.:
+        from pose_continuity import balance, vertical_path, settle_depth, stance_extension, strike, rejoin
+        # Keep an angular edit to a finger from shifting the pelvis via
+        # the hand-to-knee proximity guard.
+        if 'pre_turn_fingers' in solved:
+            joints[:,22:] = solved['pre_turn_fingers']
+        balance(solved, joints, rot, shift, planted, cuts, airborne, fps)
+        vertical_path(solved, joints, rot, shift, cuts, fps)
+        settle_depth(solved, joints, rot, shift, active, cuts, fps)
+        stance_extension(solved, joints, rot, shift, active, cuts, fps)
+        joints[:,22:] = solved['joints'][:,22:]
+        strike(solved, joints, rot, shift, active, cuts, fps)
+        rejoin(solved, joints, rot, shift, active, cuts, fps)
     parents = solved['parents']
     local = solved['local_rotations'].copy()
     for j in (1, 2, 4, 5, 7, 8):

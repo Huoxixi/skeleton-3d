@@ -41,7 +41,7 @@ from viewport import Stage
 import contact
 import rig
 
-STUDIO_VERSION='0.2.14'
+STUDIO_VERSION='0.2.15'
 APP_TITLE='Skeleton 3D Studio '+STUDIO_VERSION
 MOVIES='Video (*.mp4 *.m4v *.mov *.avi *.mkv *.webm)'
 FILTER='Skeleton Studio (take.json *.sk3d)'
@@ -135,7 +135,7 @@ class Task(QThread):
             traceback.print_exc()
             self.failure.emit(str(error))
 
-def load_take(path,source=None):
+def load_take(path,source=None,*,initial_strong=None):
     path=Path(path).resolve()
     state={}
     if path.suffix.lower()=='.sk3d':
@@ -171,9 +171,12 @@ def load_take(path,source=None):
                 raise ValueError('The 3D hand observations have an invalid shape.')
     if any(len(v)!=info['frames'] for key,v in perf.items() if key!='size'):
         raise ValueError('Hand, foot and video observations must share the same time range.')
-    solved=rig.solve(motion,review,performance=perf)
+    # Background loaders for the UI solve just the selected fit. Keep the
+    # original conservative default for programmatic callers.
+    strong = initial_strong is not None and bool(state.get('strong', initial_strong))
+    solved=rig.solve(motion,review,performance=perf,support_fit='strong' if strong else True)
     return dict(take=path,info=info,video=video,motion=motion,review=review,raw=solved,
-                state=state,obs=contact.overlays(motion,review),performance=perf)
+                state=state,obs=contact.overlays(motion,review),performance=perf,solved_strong=strong)
 
 def detect_one(path,frame):
     from privacy_skeleton.body_capture import checked,fit_observation
@@ -872,7 +875,8 @@ class Studio(QMainWindow):
         self.update_controls()
 
     def open_take(self,path,source=None):
-        self.background(lambda:load_take(path,source),self.attach,'Reading motion and checking the source video…')
+        initial_strong = self.correction_mode.currentIndex() == 1
+        self.background(lambda:load_take(path,source,initial_strong=initial_strong),self.attach,'Reading motion and checking the source video…')
 
     def attach(self,take):
         self.open_video(take['video'])
@@ -882,7 +886,10 @@ class Studio(QMainWindow):
         self.backend.setCurrentIndex(int(self.info['backend']=='mediapipe'))
         self.video.set_observations(self.obs)
         self.video.projected_overlay=self.draw_face
-        self.fitted=self.raw
+        if take.get('solved_strong'):
+            self.strong=self.raw
+        else:
+            self.fitted=self.raw
         self.correction_mode.setCurrentIndex(int(self.state.get('strong',self.correction_mode.currentIndex())))
         self.actor(self.state.get('actor','Person 1'))
         self.count.setText('1 person')
@@ -917,8 +924,7 @@ class Studio(QMainWindow):
         if self.data is None or self.busy:return
         self.pause()
         try:
-            self.fitted=rig.solve(self.motion,self.review,performance=self.performance)
-            self.unfitted=self.strong=None
+            self.fitted=self.unfitted=self.strong=None
             self.apply_settings(self.slider.overrides[:2])
             self.log('Preview rebuilt from saved tracks.')
         except Exception as exc:self.fail(exc)
@@ -932,6 +938,8 @@ class Studio(QMainWindow):
         self.level_mode=self.correction_mode.currentIndex()==1
         if self.level_mode and self.strong is None:
             self.strong=rig.solve(self.motion,self.review,performance=self.performance,support_fit='strong')
+        if not self.level_mode and self.fitted is None:
+            self.fitted=rig.solve(self.motion,self.review,performance=self.performance)
         fitted=self.strong if self.level_mode else self.fitted
         self.raw=fitted if self.enabled else self.unfitted
         self.floor=0. if self.auto_floor.isChecked() else self.floor_height.value()

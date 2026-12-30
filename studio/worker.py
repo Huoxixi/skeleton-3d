@@ -45,11 +45,28 @@ def run(source, output, native=True, recovery=False, limit=False):
         count = int(video.frames or 0)
         if not count and video.duration and video.average_rate:
             count = round(float(video.duration * video.time_base * video.average_rate))
+        pixels = video.width * video.height
     pictures = capture.pictures
     phases = ['Body / hands / face', 'Camera / feet', 'Finger refinement']
     starts = [0, 77, 91, 98]
     passes=[]
     grip = None
+    pipeline = None
+    original_collect = capture.collect
+    original_extract = capture.extract
+    # Reserve room for Studio and the OS. Bound the number of images in
+    # flight by source size. Eco and Lite retain the original serial route.
+    if native and not limit and os.getenv('SK3D_SERIAL') != '1':
+        budget = psutil.virtual_memory().available // 2
+        per_lane = (130 << 20) + 4 * pixels * 3
+        workers = min(10, len(proc.cpu_affinity()) - 2, (budget - (900 << 20)) // per_lane)
+    else:
+        workers = 0
+    if workers >= 4:
+        from capture_parallel import NativePipeline
+        pipeline = NativePipeline(workers)
+        capture.collect = pipeline.collect
+        capture.extract = pipeline.extract
     def progress(path):
         nonlocal grip
         index = len(passes)
@@ -61,8 +78,11 @@ def run(source, output, native=True, recovery=False, limit=False):
             from hand_detail import GripViews
             with np.load(output/'performance.npz',allow_pickle=False) as f:
                 grip=GripViews(np.asarray(hands),f['photo'],subjects,MODELS)
-        for i, pair in enumerate(pictures(path)):
-            if index==2 and grip is not None:
+        frames = pictures(path)
+        if index==2 and pipeline is not None:
+            frames = pipeline.wrists(frames, grip, MODELS)
+        for i, pair in enumerate(frames):
+            if index==2 and grip is not None and pipeline is None:
                 grip.observe(i,pair[1])
             now = time.perf_counter()
             if now-last > .32:
@@ -99,6 +119,8 @@ def run(source, output, native=True, recovery=False, limit=False):
     try:
         capture.capture(source, MODELS, output, native, recovery, True)
     finally:
+        capture.collect = original_collect
+        capture.extract = original_extract
         capture.pictures = pictures
         capture.body_motion = original_body_motion
     if native:
@@ -125,6 +147,9 @@ def run(source, output, native=True, recovery=False, limit=False):
                  peak_working_set=info.peak_wset, peak_commit=info.peak_pagefile,
                  cpu_seconds=cpu.user+cpu.system, logical_processors=len(proc.cpu_affinity()),
                  audit=motion['audit'], passes=passes)
+    if pipeline is not None:
+        profile.update(frame_workers=pipeline.workers, stage_seconds=pipeline.seconds,
+                       filtered_frames=pipeline.skipped)
     (output/'take.json').write_text(json.dumps(profile,indent=2,ensure_ascii=False),encoding='utf-8')
     event(phase='Complete', percent=100, profile=profile)
 

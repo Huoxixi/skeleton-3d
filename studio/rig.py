@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Retarget skeleton-motion/v2 to the local, clothed HM08 preview mannequin.
 
 Y up, +Z toward the camera, metric mannequin units. The first 22 joints are
@@ -19,6 +20,23 @@ def _asset():
         data = dict(npz)
     from toe_detail import bind
     bind(data)
+    # The jaw of the neutral mesh projects well in front of the neck.
+    # Anchor the chin, lips and eye shells to the skull. Taper down the
+    # nape and throat instead of blending across the lower half of the face.
+    x,y,z = data['rest_vertices'].T
+    ids,w = data['skin_indices'],data['skin_weights']
+    head = (y>1.48) & (np.abs(x)<.10)
+    throat = np.clip((z-.075)/.044,0.,1.)
+    edge = 1.491 - .050*throat
+    t = np.clip((y-edge)/(.104-.026*throat),0.,1.)
+    t = t*t*(3.-2.*t)
+    ids[head] = [15,12,0,0]
+    w[head] = 0.
+    w[head,0] = t[head]
+    w[head,1] = 1.-t[head]
+    neck = head & (t<.5)
+    ids[neck,:2] = [12,15]
+    w[neck,:2] = w[neck,1::-1]
     for value in data.values():
         value.setflags(write=False)
     return data
@@ -800,33 +818,47 @@ def solve(motion, review=None, *, performance=None, support_fit=True):
     if review and len(review["rows"])!=len(valid):
         raise ValueError("Review rows and body poses must share a clock")
     rot = _orient(motion,rest).astype(np.float32)
+    detail = {}
+    timed = performance is not None and 'owners' in performance and 'cuts' in performance
+    track = _hand_timeline(review,performance,valid) if timed else performance
+    native = (review and timed and motion.get('backend') == 'rtmw-instanthmr'
+              and len(valid) >= 3)
+    if native:
+        from limb_motion import recover, stabilize
+        detail.update(recover(motion,track,valid,rot,rest))
     joints = np.zeros((len(valid),len(rest),3),np.float32)
     for i in range(1,len(rest)):
         p = parents[i]
         joints[:,i] = joints[:,p]+_apply(rot[:,p],rest[i]-rest[p])
-    detail = {}
     neutral_shoulders = joints[:,16:18].copy()
-    if review and performance is not None and 'owners' in performance and 'cuts' in performance:
+    if review and timed:
         from shoulder_motion import articulate_clavicles
         detail.update(articulate_clavicles(motion, review, performance, data, rot, joints, valid))
         from torso_motion import articulate
-        track = _hand_timeline(review,performance,valid)
         detail.update(articulate(motion,review,track,data,rot,joints,valid))
     if performance is not None and 'photo' in performance:
         from hand_detail import refine
-        track = _hand_timeline(review,performance,valid) if 'owners' in performance else performance
         detail.update(refine(motion,track,data,rot,joints,valid))
         if review and 'owners' in performance and 'cuts' in performance:
             _follow_arms(review,performance,data,rot,joints,valid,float(motion['fps']),motion)
+    if native:
+        detail.update(stabilize(motion,review,track,data,rot,joints,valid))
     evidence = {}
     if support_fit and performance is not None:
         from support_fit import fit
-        evidence = fit(motion,performance,data,rot,joints,valid,_swing,strong=support_fit=="strong")
+        evidence = fit(motion,track if native and support_fit=="strong" else performance,
+                       data,rot,joints,valid,_swing,strong=support_fit=="strong")
     if performance is not None and all(k in performance for k in ('owners','cuts','photo')):
         from hand_clearance import refine as clear_hands
         detail.update(clear_hands(motion,track,data,rot,joints,valid))
         from hand_detail import align_forearm
         detail.update(align_forearm(motion,track,data,rot,joints,valid))
+    # Estimate image scale before changing from camera to stage gravity.
+    translation_pose = joints.copy()
+    translation_pose[:,16:18] = neutral_shoulders
+    if native and support_fit == 'strong':
+        from pose_continuity import calibrate
+        detail.update(calibrate(motion,track,data,rot,joints,valid))
     floor, heels, toes, regions = _sole(data,rot,joints)
     if evidence:
         from toe_detail import articulate
@@ -843,17 +875,27 @@ def solve(motion, review=None, *, performance=None, support_fit=True):
         ungrounded = _Skin(data,rot,joints)
         for i in check:
             floor[i] = min(floor[i],ungrounded[i][:,1].min())
-    translation_pose = joints.copy()
-    translation_pose[:,16:18] = neutral_shoulders
     translation = _translation(motion,review,translation_pose,valid)
     if evidence:
         from support_fit import flight_height
         evidence["flight_clearance"]=flight_height(evidence,-floor)
+        if native and support_fit == 'strong':
+            from pose_continuity import flight_edges
+            flight_edges(evidence, -floor, valid, float(motion['fps']), joints)
         translation[:,1] = np.maximum(translation[:,1],evidence["flight_clearance"])
     translation[:,1] -= floor
     joints += translation[:,None,:]
+    if native and support_fit == 'strong' and 'hand_palm_observed' in detail:
+        from pose_continuity import resolve_turns
+        from limb_motion import _groups
+        detail['pre_turn_fingers'] = joints[:,22:].copy()
+        detail['palm_arc_delta'] = resolve_turns(
+            rot,joints,_groups(motion,track,valid),valid & (track['owners']>=0),
+            float(motion['fps']),detail)
     local = rot.copy()
     local[:,1:] = rot[:,parents[1:]].swapaxes(-1,-2) @ rot[:,1:]
+    from head_detail import channels
+    detail['portrait_channels'] = channels(motion,len(valid))
     timeline = track if performance is not None and 'photo' in performance else {}
     return {**data, **evidence, **detail, "joints":joints, "rotations":rot, "local_rotations":local,
             "motion_owners":np.asarray(timeline.get('owners',np.zeros(len(valid),int))),

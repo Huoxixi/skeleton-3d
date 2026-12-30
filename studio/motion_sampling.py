@@ -152,6 +152,9 @@ def double_rate(data, motion, start=0, end=None):
     for i in range(0, len(slots), 128):
         batch = slots[i:i+128]
         _sample(data, out, ids[batch], batch)
+        if 'portrait_channels' in data:
+            src = data['portrait_channels']
+            out['portrait_channels'][batch] = .5*(src[ids[batch]]+src[ids[batch]+1])
     # Skin lazily, not as a frame-by-vertex video buffer. Keep the original
     # pre-translation coordinates to avoid rounding the source frames twice.
     positions = out["joints"] - out["shift"][:, None]

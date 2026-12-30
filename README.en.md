@@ -8,12 +8,14 @@ The video stays on your computer.
 
 ## Windows desktop viewer
 
-[Download the Studio source](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.14.zip)
-or clone this repository. Studio 0.2.14 runs on the v0.3.0 capture engine.
+[Download the Studio source](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.15.zip)
+or clone this repository. Studio 0.2.15 runs on the v0.3.0 capture engine.
 Use Python 3.12 and the MSVC x64 build tools. In a clean environment, install
 `python -m pip install ".[capture,studio]"`, run `studio\native\build.cmd`
 and start `python studio/studio.py`. See [setup and model requirements](studio/RUN.md)
 and [validation](docs/studio-validation.md). Supply your own licensed model files.
+Native capture can now process frames in parallel. Strong correction refines
+fast wrist turns, landings and short tracking gaps while retaining the video clock.
 **Help → Licenses and Notices** opens the [project license](LICENSE) first.
 The second tab lists [component credits and license texts](studio/COMPONENTS.md) for offline use.
 The desktop code lives in the source tree. The CLI wheel remains separate.

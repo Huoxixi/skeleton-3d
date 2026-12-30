@@ -1,6 +1,6 @@
 # Studio 组件来源与改动
 
-Studio 0.2.14 随 Skeleton 3D 源码发布。整体许可为 [GPL-3.0-only](../LICENSE)。下列组件保留各自的许可和署名。安装方法见[从源码运行](RUN.md)，另行安装的库及模型见[第三方说明](../THIRD_PARTY_NOTICES.md)。
+Studio 0.2.15 随 Skeleton 3D 源码发布。整体许可为 [GPL-3.0-only](../LICENSE)。下列组件保留各自的许可和署名。安装方法见[从源码运行](RUN.md)，另行安装的库及模型见[第三方说明](../THIRD_PARTY_NOTICES.md)。
 
 ## STUDIO-UI-001　RGB MoCap 桌面控件
 

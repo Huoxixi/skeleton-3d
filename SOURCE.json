@@ -13,7 +13,7 @@
     "studio/rig_assets/neutral.npz": "CC0-1.0"
   },
   "studio": {
-    "version": "0.2.14",
+    "version": "0.2.15",
     "engine_base": "9c95ae87a381184702cbdb3c2d75716e3c790000",
     "component_notices": "studio/COMPONENTS.md",
     "neutral_rig": "studio/rig_assets/SOURCE.md",
@@ -22,7 +22,7 @@
     "ui_license": "studio/licenses/RGB-MoCap-LICENSE.txt",
     "ui_notices": "studio/licenses/RGB-MoCap-THIRD_PARTY_NOTICES.md"
   },
-  "modified": "2026-12-27",
+  "modified": "2026-12-30",
   "changes": "CHANGELOG.md",
   "attribution": "THIRD_PARTY_NOTICES.md"
 }

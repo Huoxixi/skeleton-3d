@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Stance and short airborne intervals from measured, stabilized foot points.
 
 The two feet can project to different image rows. Across the heel/forefoot
@@ -21,7 +22,11 @@ def _unit(x):
 def _stabilize(points,camera,size):
     # v2 camera contains normalized background shift, log zoom and roll.
     origin = size*(.5+camera[:,:2])
-    v = (points-origin[:,None])/np.exp(camera[:,2,None,None])
+    # A singular background fit can collapse zoom to zero. It provides
+    # no metric observation and must not manufacture a rise or a lock.
+    zoom = np.where(np.isfinite(camera).all(1) & (np.abs(camera[:,2])<10.),
+                    camera[:,2],np.nan)
+    v = (points-origin[:,None])/np.exp(zoom[:,None,None])
     c,s = np.cos(camera[:,3]),np.sin(camera[:,3])
     plane = np.stack((c,s,-s,c),axis=-1).reshape(-1,2,2)
     return np.einsum("nij,nsj->nsi",plane,v)*min(640/size[0],480/size[1])

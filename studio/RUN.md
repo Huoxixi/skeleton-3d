@@ -1,6 +1,6 @@
 # 从源码运行 Skeleton 3D Studio
 
-Studio 0.2.14 面向 Windows x64，使用本仓库的录像引擎。请下载或克隆**完整源码**，保留 `studio/`、`src/` 和 `tools/` 的相对位置。单独安装命令行 wheel 不包含桌面程序。预览使用中性人形，模型权重及 Blender 需另外准备。
+Studio 0.2.15 面向 Windows x64，使用本仓库的录像引擎。请下载或克隆**完整源码**，保留 `studio/`、`src/` 和 `tools/` 的相对位置。单独安装命令行 wheel 不包含桌面程序。预览使用中性人形，模型权重及 Blender 需另外准备。
 
 ## 项目许可与组件来源
 
@@ -51,6 +51,12 @@ $env:SKELETON_STUDIO_HOME = "$HOME\Motion\Studio"
 5. Ctrl+S 保存 `.sk3d` 工程。Ctrl+Shift+O 重开工程或结果目录中的 `take.json`。移机时一并保留原片与完整结果目录。**Relink Project** 可重选同一视频。工程含本机路径和个人动作数据，请勿提交到公开仓库。
 
 **File** 菜单可导出 BVH、NPZ、FBX 或静音对照 MP4。FBX 需要本机 Blender，程序先从 PATH 查找，也可在弹窗中选择。双倍帧率 MP4 保留原片时长和原始姿势，在相邻有效姿势间生成三维补间。遇到切镜、换人和短缺测时会保持原姿势。**Native Stage** 依赖[受支持的角色原工程](../tools/native/render_local_dance_avatar.py)和 Blender，走完整录像的角色绑定与布料流程，不使用中性人形的预览裁切。
+
+## 速度与动作校正
+
+在 Windows 上，Native 根据可用处理器、内存及视频尺寸自动选择并行度，最多 10 个工作线程。按原帧顺序关联人物并写入结果。Eco、Lite 和资源不足的情况沿用串行提取。要对照串行结果，启动前在 PowerShell 设置 `$env:SK3D_SERIAL = '1'`，恢复自动选择用 `Remove-Item Env:SK3D_SERIAL`。并行运行的 `take.json` 记录线程数和阶段用时。
+
+使用 Native 和 Strong 复看快速转腕或跳跃时，保留完整复核，先在固定视角看清锁脚和站姿。已有工程重开时会按所选模式重新解算。只有原来保留的观测能参与校正，重新提取才会运行新的视频处理流程。长时间全身失锁或手脚相互遮挡时仍需检查原片。
 
 ## 只运行转换
 

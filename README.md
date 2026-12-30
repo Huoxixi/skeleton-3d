@@ -1,13 +1,15 @@
 # Skeleton 3D · 单人视频动捕
 
 [![CI](https://github.com/Huoxixi/skeleton-3d/actions/workflows/ci.yml/badge.svg)](https://github.com/Huoxixi/skeleton-3d/actions/workflows/ci.yml)
-[English](README.en.md) · [下载 Studio 源码](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.14.zip) · [命令行发行版](https://github.com/Huoxixi/skeleton-3d/releases/tag/v0.3.0) · [更新记录](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
+[English](README.en.md) · [下载 Studio 源码](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.15.zip) · [命令行发行版](https://github.com/Huoxixi/skeleton-3d/releases/tag/v0.3.0) · [更新记录](CHANGELOG.md) · [GPL-3.0-only](LICENSE)
 
 用一段单人录像，在 [**Skeleton 3D Studio**](studio/RUN.md) 里同步查看原片、三维人形与脚底接触，也可以驱动 Blender 人形。**身体、十指、表情和足底共用视频时间轴**。换角色时复用动作文件，旋转、表情和垂直位移可在 Blender 里继续编辑。视频在本机处理，无需上传。
 
+**Studio 0.2.15** 新增 Native 并行提取，改进头颈显示、站姿、快速转腕、落地和短暂遮挡后的动作衔接。详见[验证结果与适用范围](docs/studio-validation.md)。
+
 | 想做什么 | 入口 | 得到什么 |
 | --- | --- | --- |
-| 在 Windows x64 上使用可视化工作台 | [Studio 0.2.14 安装与使用](studio/RUN.md) | 逐帧回看、旋转视角、修订脚部锁定区间、导出动作和视频 |
+| 在 Windows x64 上使用可视化工作台 | [Studio 0.2.15 安装与使用](studio/RUN.md) | 逐帧回看、旋转视角、修订脚部锁定区间、导出动作和视频 |
 | 先看一个离线示例 | `tools/demo.py` | 程序生成的几何人形和 61 帧抬臂动画，无需视频或模型 |
 | 从自己的视频提取动作 | **`skeleton-capture`** | `motion.json`、`performance.npz`，包含逐指、眼睑、口型、眉部和足部支撑 |
 | 使用 RTMW 与 InstantHMR | `skeleton-capture --native` | 沿用相同的动作格式，需另行取得四个指定 ONNX 文件及相应使用权 |
@@ -16,7 +18,7 @@
 
 ## Windows 桌面版
 
-[下载含 Studio 的源码](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.14.zip) 或克隆当前仓库。Studio 0.2.14 使用 v0.3.0 录像引擎，两个版本号独立维护。准备 Python 3.12、Visual Studio C++ x64 构建工具和所需模型后，按[运行指南](studio/RUN.md)编译预览组件并启动。模型由用户另行取得，操作只读写本机文件。
+[下载含 Studio 的源码](https://github.com/Huoxixi/skeleton-3d/archive/refs/tags/studio-v0.2.15.zip) 或克隆当前仓库。Studio 0.2.15 使用 v0.3.0 录像引擎，两个版本号独立维护。准备 Python 3.12、Visual Studio C++ x64 构建工具和所需模型后，按[运行指南](studio/RUN.md)编译预览组件并启动。模型由用户另行取得，操作只读写本机文件。
 
 从 **Help → 许可协议与第三方声明 / Licenses and Notices** 可离线查看[项目许可](LICENSE)及[组件来源与改动](studio/COMPONENTS.md)。
 
